@@ -238,7 +238,7 @@ Public Class CameraControlPanel
             UpdateFocusMode(locked.byFocusMode)
             focusValue.Text = locked.dwFocusPos.ToString()
             If locked.byFocusMode <> 1 Then Throw New InvalidOperationException("Камера не перешла в ручной режим")
-            message.Text = If(settled, "Фокус стабилизировался, включён ручной режим", "Время ожидания истекло, включён ручной режим")
+            message.Text = If(settled, "Фокус стабилизировался, включён ручной режим", "Время ожидания истекло, включён ручной режим.")
         Catch ex As Exception
             message.Text = ex.Message
             RefreshFocusMode()
