@@ -419,7 +419,7 @@ Public Class CameraControlPanel
         message.Text = "Настройки прочитаны"
     End Sub
 
-    ' Останавливаем таймер и движение перед освобождением SDK.
+    ' Останавливаем таймер и движение перед освобождением SDK...
     Public Sub Shutdown()
         If closed Then Return
         closed = True
