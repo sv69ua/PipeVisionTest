@@ -51,355 +51,553 @@ Partial Class CameraControlPanel
     Friend WithEvents message As Label
     <System.Diagnostics.DebuggerStepThrough>
     Private Sub InitializeComponent()
-        Me.components = New System.ComponentModel.Container()
-        Me.focusModeLabel = New Label()
-        Me.focusModeTimer = New System.Windows.Forms.Timer(Me.components)
-        Dim resources As New System.ComponentModel.ComponentResourceManager(GetType(CameraControlPanel))
-        Me.panLabel = New Label()
-        Me.tiltLabel = New Label()
-        Me.zoomLabel = New Label()
-        Me.focusLabel = New Label()
-        Me.irisLabel = New Label()
-        Me.shutterLabel = New Label()
-        Me.gainLabel = New Label()
-        Me.leftButton = New Button()
-        Me.rightButton = New Button()
-        Me.upButton = New Button()
-        Me.downButton = New Button()
-        Me.zoomInButton = New Button()
-        Me.zoomOutButton = New Button()
-        Me.focusInButton = New Button()
-        Me.focusOutButton = New Button()
-        Me.focusValue = New TextBox()
-        Me.panValue = New TextBox()
-        Me.tiltValue = New TextBox()
-        Me.zoomValue = New TextBox()
-        Me.panApply = New Button()
-        Me.tiltApply = New Button()
-        Me.zoomApply = New Button()
-        Me.focusButton = New Button()
-        Me.autoFocusButton = New Button()
-        Me.irisMinus = New Button()
-        Me.irisPlus = New Button()
-        Me.shutterMinus = New Button()
-        Me.shutterPlus = New Button()
-        Me.gainMinus = New Button()
-        Me.gainPlus = New Button()
-        Me.iris = New ComboBox()
-        Me.irisApply = New Button()
-        Me.shutter = New ComboBox()
-        Me.shutterApply = New Button()
-        Me.gain = New TextBox()
-        Me.gainApply = New Button()
-        Me.autoExposureButton = New Button()
-        Me.portLabel = New Label()
-        Me.port = New NumericUpDown()
-        Me.loginButton = New Button()
-        Me.readButton = New Button()
-        Me.speedLabel = New Label()
-        Me.speed = New NumericUpDown()
-        Me.message = New Label()
-        Me.SuspendLayout()
-        CType(Me.port, System.ComponentModel.ISupportInitialize).BeginInit()
-        CType(Me.speed, System.ComponentModel.ISupportInitialize).BeginInit()
-        Me.panLabel.Location = New Point(15, 17)
-        Me.panLabel.Name = "panLabel"
-        Me.panLabel.AutoSize = True
-        Me.panLabel.Font = New Font("Segoe UI", 8.25F)
-        Me.panLabel.Text = "Поворот"
-        Me.tiltLabel.Location = New Point(20, 42)
-        Me.tiltLabel.Name = "tiltLabel"
-        Me.tiltLabel.AutoSize = True
-        Me.tiltLabel.Font = New Font("Segoe UI", 8.25F)
-        Me.tiltLabel.Text = "Наклон"
-        Me.zoomLabel.Location = New Point(41, 66)
-        Me.zoomLabel.Name = "zoomLabel"
-        Me.zoomLabel.AutoSize = True
-        Me.zoomLabel.Font = New Font("Segoe UI", 8.25F)
-        Me.zoomLabel.Text = "Зум"
-        Me.focusLabel.Location = New Point(29, 92)
-        Me.focusLabel.Name = "focusLabel"
-        Me.focusLabel.AutoSize = True
-        Me.focusLabel.Font = New Font("Segoe UI", 8.25F)
-        Me.focusLabel.Text = "Фокус"
-        Me.irisLabel.Location = New Point(30, 119)
-        Me.irisLabel.Name = "irisLabel"
-        Me.irisLabel.AutoSize = True
-        Me.irisLabel.Font = New Font("Segoe UI", 8.25F)
-        Me.irisLabel.Text = "Диаф."
-        Me.shutterLabel.Location = New Point(25, 146)
-        Me.shutterLabel.Name = "shutterLabel"
-        Me.shutterLabel.AutoSize = True
-        Me.shutterLabel.Font = New Font("Segoe UI", 8.25F)
-        Me.shutterLabel.Text = "Затвор"
-        Me.gainLabel.Location = New Point(13, 173)
-        Me.gainLabel.Name = "gainLabel"
-        Me.gainLabel.AutoSize = True
-        Me.gainLabel.Font = New Font("Segoe UI", 8.25F)
-        Me.gainLabel.Text = "Усиление"
-        Me.leftButton.Location = New Point(71, 9)
-        Me.leftButton.Name = "leftButton"
-        Me.leftButton.Size = New Size(28, 28)
-        Me.leftButton.Text = "◄"
-        Me.leftButton.BackColor = Color.White
-        Me.leftButton.Font = New Font("Tahoma", 8.0F)
-        Me.leftButton.UseVisualStyleBackColor = False
-        Me.rightButton.Location = New Point(98, 9)
-        Me.rightButton.Name = "rightButton"
-        Me.rightButton.Size = New Size(28, 28)
-        Me.rightButton.Text = "►"
-        Me.rightButton.BackColor = Color.White
-        Me.rightButton.Font = New Font("Tahoma", 8.0F)
-        Me.rightButton.UseVisualStyleBackColor = False
-        Me.upButton.Location = New Point(71, 34)
-        Me.upButton.Name = "upButton"
-        Me.upButton.Size = New Size(28, 28)
-        Me.upButton.Text = "▲"
-        Me.upButton.BackColor = Color.White
-        Me.upButton.Font = New Font("Tahoma", 8.0F)
-        Me.upButton.UseVisualStyleBackColor = False
-        Me.downButton.Location = New Point(98, 34)
-        Me.downButton.Name = "downButton"
-        Me.downButton.Size = New Size(28, 28)
-        Me.downButton.Text = "▼"
-        Me.downButton.BackColor = Color.White
-        Me.downButton.Font = New Font("Tahoma", 8.0F)
-        Me.downButton.UseVisualStyleBackColor = False
-        Me.zoomInButton.Location = New Point(71, 59)
-        Me.zoomInButton.Name = "zoomInButton"
-        Me.zoomInButton.Size = New Size(28, 28)
-        Me.zoomInButton.Image = CType(resources.GetObject("zoomInButton.Image"), Image)
-        Me.zoomOutButton.Location = New Point(98, 59)
-        Me.zoomOutButton.Name = "zoomOutButton"
-        Me.zoomOutButton.Size = New Size(28, 28)
-        Me.zoomOutButton.Image = CType(resources.GetObject("zoomOutButton.Image"), Image)
-        Me.focusInButton.Location = New Point(71, 85)
-        Me.focusInButton.Name = "focusInButton"
-        Me.focusInButton.Size = New Size(28, 28)
-        Me.focusInButton.Image = CType(resources.GetObject("focusInButton.Image"), Image)
-        Me.focusOutButton.Location = New Point(98, 85)
-        Me.focusOutButton.Name = "focusOutButton"
-        Me.focusOutButton.Size = New Size(28, 28)
-        Me.focusOutButton.Image = CType(resources.GetObject("focusOutButton.Image"), Image)
-        Me.focusValue.Location = New Point(132, 92)
-        Me.focusValue.Name = "focusValue"
-        Me.focusValue.Size = New Size(36, 16)
-        Me.focusButton.Location = New Point(174, 85)
-        Me.focusButton.Name = "focusButton"
-        Me.focusButton.Size = New Size(28, 28)
-        Me.focusButton.Text = "↵"
-        Me.focusButton.Font = New Font("Tahoma", 12.0F)
-        Me.focusButton.Cursor = Cursors.Hand
-        Me.autoFocusButton.Location = New Point(206, 85)
-        Me.autoFocusButton.Name = "autoFocusButton"
-        Me.autoFocusButton.Size = New Size(90, 28)
-        Me.autoFocusButton.Text = "Автофокус"
-        Me.irisMinus.Location = New Point(71, 112)
-        Me.irisMinus.Name = "irisMinus"
-        Me.irisMinus.Size = New Size(28, 28)
-        Me.irisMinus.Image = CType(resources.GetObject("irisMinus.Image"), Image)
-        Me.irisMinus.UseVisualStyleBackColor = True
-        Me.irisPlus.Location = New Point(98, 112)
-        Me.irisPlus.Name = "irisPlus"
-        Me.irisPlus.Size = New Size(28, 28)
-        Me.irisPlus.Image = CType(resources.GetObject("irisPlus.Image"), Image)
-        Me.irisPlus.UseVisualStyleBackColor = True
-        Me.shutterMinus.Location = New Point(71, 139)
-        Me.shutterMinus.Name = "shutterMinus"
-        Me.shutterMinus.Size = New Size(28, 28)
-        Me.shutterMinus.Image = CType(resources.GetObject("shutterMinus.Image"), Image)
-        Me.shutterMinus.UseVisualStyleBackColor = True
-        Me.shutterPlus.Location = New Point(98, 139)
-        Me.shutterPlus.Name = "shutterPlus"
-        Me.shutterPlus.Size = New Size(28, 28)
-        Me.shutterPlus.Image = CType(resources.GetObject("shutterPlus.Image"), Image)
-        Me.shutterPlus.UseVisualStyleBackColor = True
-        Me.gainMinus.Location = New Point(71, 166)
-        Me.gainMinus.Name = "gainMinus"
-        Me.gainMinus.Size = New Size(28, 28)
-        Me.gainMinus.Image = CType(resources.GetObject("gainMinus.Image"), Image)
-        Me.gainMinus.UseVisualStyleBackColor = True
-        Me.gainPlus.Location = New Point(98, 166)
-        Me.gainPlus.Name = "gainPlus"
-        Me.gainPlus.Size = New Size(28, 28)
-        Me.gainPlus.Image = CType(resources.GetObject("gainPlus.Image"), Image)
-        Me.gainPlus.UseVisualStyleBackColor = True
-        Me.iris.Location = New Point(132, 116)
-        Me.iris.Name = "iris"
-        Me.iris.Size = New Size(110, 23)
-        Me.iris.DropDownStyle = ComboBoxStyle.DropDownList
-        Me.irisApply.Location = New Point(246, 112)
-        Me.irisApply.Name = "irisApply"
-        Me.irisApply.Size = New Size(28, 28)
-        Me.irisApply.Text = "↵"
-        Me.irisApply.Font = New Font("Tahoma", 12.0F)
-        Me.irisApply.Cursor = Cursors.Hand
-        Me.shutter.Location = New Point(132, 143)
-        Me.shutter.Name = "shutter"
-        Me.shutter.Size = New Size(110, 23)
-        Me.shutter.DropDownStyle = ComboBoxStyle.DropDownList
-        Me.shutterApply.Location = New Point(246, 139)
-        Me.shutterApply.Name = "shutterApply"
-        Me.shutterApply.Size = New Size(28, 28)
-        Me.shutterApply.Text = "↵"
-        Me.shutterApply.Font = New Font("Tahoma", 12.0F)
-        Me.shutterApply.Cursor = Cursors.Hand
-        Me.gain.Location = New Point(132, 170)
-        Me.gain.Name = "gain"
-        Me.gain.Size = New Size(110, 23)
-        Me.gainApply.Location = New Point(246, 166)
-        Me.gainApply.Name = "gainApply"
-        Me.gainApply.Size = New Size(28, 28)
-        Me.gainApply.Text = "↵"
-        Me.gainApply.Font = New Font("Tahoma", 12.0F)
-        Me.gainApply.Cursor = Cursors.Hand
-        Me.autoExposureButton.Location = New Point(280, 166)
-        Me.autoExposureButton.Name = "autoExposureButton"
-        Me.autoExposureButton.Size = New Size(135, 28)
-        Me.autoExposureButton.Text = "Автоэкспозиция"
-        Me.portLabel.Location = New Point(10, 211)
-        Me.portLabel.Name = "portLabel"
-        Me.portLabel.AutoSize = True
-        Me.portLabel.Font = New Font("Segoe UI", 8.25F)
-        Me.portLabel.Text = "Порт SDK"
-        Me.port.Location = New Point(80, 207)
-        Me.port.Name = "port"
-        Me.port.Size = New Size(75, 23)
-        Me.loginButton.Location = New Point(160, 204)
-        Me.loginButton.Name = "loginButton"
-        Me.loginButton.Size = New Size(90, 28)
-        Me.loginButton.Text = "Вход SDK"
-        Me.readButton.Location = New Point(255, 204)
-        Me.readButton.Name = "readButton"
-        Me.readButton.Size = New Size(105, 28)
-        Me.readButton.Text = "Прочитать"
-        Me.speedLabel.Location = New Point(10, 248)
-        Me.speedLabel.Name = "speedLabel"
-        Me.speedLabel.AutoSize = True
-        Me.speedLabel.Font = New Font("Segoe UI", 8.25F)
-        Me.speedLabel.Text = "Скорость"
-        Me.speed.Location = New Point(80, 244)
-        Me.speed.Name = "speed"
-        Me.speed.Size = New Size(75, 23)
-        Me.message.Location = New Point(165, 248)
-        Me.message.Name = "message"
-        Me.message.AutoSize = True
-        Me.message.Font = New Font("Segoe UI", 8.25F)
-        Me.message.Text = "SDK отключён"
-        Me.port.Minimum = 1D
-        Me.port.Maximum = 65535D
-        Me.port.Value = 8000D
-        Me.speed.Minimum = 1D
-        Me.speed.Maximum = 7D
-        Me.speed.Value = 2D
-        Me.gain.TextAlign = HorizontalAlignment.Center
-        Me.panValue.BackColor = SystemColors.Control
-        Me.panValue.BorderStyle = BorderStyle.None
-        Me.panValue.Font = New Font("Segoe UI", 9.0F)
-        Me.panValue.TextAlign = HorizontalAlignment.Center
-        Me.panValue.Text = "00000"
-        Me.panValue.Location = New Point(132, 17)
-        Me.panValue.Name = "panValue"
-        Me.panValue.Size = New Size(36, 16)
-        Me.tiltValue.BackColor = SystemColors.Control
-        Me.tiltValue.BorderStyle = BorderStyle.None
-        Me.tiltValue.Font = New Font("Segoe UI", 9.0F)
-        Me.tiltValue.TextAlign = HorizontalAlignment.Center
-        Me.tiltValue.Text = "00000"
-        Me.tiltValue.Location = New Point(132, 42)
-        Me.tiltValue.Name = "tiltValue"
-        Me.tiltValue.Size = New Size(36, 16)
-        Me.zoomValue.BackColor = SystemColors.Control
-        Me.zoomValue.BorderStyle = BorderStyle.None
-        Me.zoomValue.Font = New Font("Segoe UI", 9.0F)
-        Me.zoomValue.TextAlign = HorizontalAlignment.Center
-        Me.zoomValue.Text = "00000"
-        Me.zoomValue.Location = New Point(132, 67)
-        Me.zoomValue.Name = "zoomValue"
-        Me.zoomValue.Size = New Size(36, 16)
-        Me.focusValue.BackColor = SystemColors.Control
-        Me.focusValue.BorderStyle = BorderStyle.None
-        Me.focusValue.Font = New Font("Segoe UI", 9.0F)
-        Me.focusValue.TextAlign = HorizontalAlignment.Center
-        Me.focusValue.Text = "4096"
-        Me.panApply.Location = New Point(174, 9)
-        Me.panApply.Name = "panApply"
-        Me.panApply.Size = New Size(28, 28)
-        Me.panApply.Text = "↵"
-        Me.panApply.Font = New Font("Tahoma", 12.0F)
-        Me.panApply.Cursor = Cursors.Hand
-        Me.tiltApply.Location = New Point(174, 34)
-        Me.tiltApply.Name = "tiltApply"
-        Me.tiltApply.Size = New Size(28, 28)
-        Me.tiltApply.Text = "↵"
-        Me.tiltApply.Font = New Font("Tahoma", 12.0F)
-        Me.tiltApply.Cursor = Cursors.Hand
-        Me.zoomApply.Location = New Point(174, 59)
-        Me.zoomApply.Name = "zoomApply"
-        Me.zoomApply.Size = New Size(28, 28)
-        Me.zoomApply.Text = "↵"
-        Me.zoomApply.Font = New Font("Tahoma", 12.0F)
-        Me.zoomApply.Cursor = Cursors.Hand
-        Me.focusModeLabel.AutoSize = True
-        Me.focusModeLabel.Font = New Font("Segoe UI", 8.25F)
-        Me.focusModeLabel.Location = New Point(280, 65)
-        Me.focusModeLabel.Name = "focusModeLabel"
-        Me.focusModeLabel.Text = "Режим: —"
-        Me.focusModeTimer.Interval = 2000
-        Me.Controls.Add(Me.focusModeLabel)
-        Me.Controls.Add(Me.panLabel)
-        Me.Controls.Add(Me.tiltLabel)
-        Me.Controls.Add(Me.zoomLabel)
-        Me.Controls.Add(Me.focusLabel)
-        Me.Controls.Add(Me.irisLabel)
-        Me.Controls.Add(Me.shutterLabel)
-        Me.Controls.Add(Me.gainLabel)
-        Me.Controls.Add(Me.leftButton)
-        Me.Controls.Add(Me.rightButton)
-        Me.Controls.Add(Me.upButton)
-        Me.Controls.Add(Me.downButton)
-        Me.Controls.Add(Me.zoomInButton)
-        Me.Controls.Add(Me.zoomOutButton)
-        Me.Controls.Add(Me.focusInButton)
-        Me.Controls.Add(Me.focusOutButton)
-        Me.Controls.Add(Me.panValue)
-        Me.Controls.Add(Me.tiltValue)
-        Me.Controls.Add(Me.zoomValue)
-        Me.Controls.Add(Me.panApply)
-        Me.Controls.Add(Me.tiltApply)
-        Me.Controls.Add(Me.zoomApply)
-        Me.Controls.Add(Me.focusValue)
-        Me.Controls.Add(Me.focusButton)
-        Me.Controls.Add(Me.autoFocusButton)
-        Me.Controls.Add(Me.irisMinus)
-        Me.Controls.Add(Me.irisPlus)
-        Me.Controls.Add(Me.shutterMinus)
-        Me.Controls.Add(Me.shutterPlus)
-        Me.Controls.Add(Me.gainMinus)
-        Me.Controls.Add(Me.gainPlus)
-        Me.Controls.Add(Me.iris)
-        Me.Controls.Add(Me.irisApply)
-        Me.Controls.Add(Me.shutter)
-        Me.Controls.Add(Me.shutterApply)
-        Me.Controls.Add(Me.gain)
-        Me.Controls.Add(Me.gainApply)
-        Me.Controls.Add(Me.autoExposureButton)
-        Me.Controls.Add(Me.portLabel)
-        Me.Controls.Add(Me.port)
-        Me.Controls.Add(Me.loginButton)
-        Me.Controls.Add(Me.readButton)
-        Me.Controls.Add(Me.speedLabel)
-        Me.Controls.Add(Me.speed)
-        Me.Controls.Add(Me.message)
-        Me.AutoScaleMode = AutoScaleMode.Font
-        Me.BorderStyle = BorderStyle.FixedSingle
-        Me.Margin = New Padding(2)
-        Me.Name = "CameraControlPanel"
-        Me.Size = New Size(430, 280)
-        CType(Me.port, System.ComponentModel.ISupportInitialize).EndInit()
-        CType(Me.speed, System.ComponentModel.ISupportInitialize).EndInit()
-        Me.ResumeLayout(False)
-        Me.PerformLayout()
+        components = New System.ComponentModel.Container()
+        Dim resources As System.ComponentModel.ComponentResourceManager = New System.ComponentModel.ComponentResourceManager(GetType(CameraControlPanel))
+        focusModeLabel = New Label()
+        focusModeTimer = New Timer(components)
+        panLabel = New Label()
+        tiltLabel = New Label()
+        zoomLabel = New Label()
+        focusLabel = New Label()
+        irisLabel = New Label()
+        shutterLabel = New Label()
+        gainLabel = New Label()
+        leftButton = New Button()
+        rightButton = New Button()
+        upButton = New Button()
+        downButton = New Button()
+        zoomInButton = New Button()
+        zoomOutButton = New Button()
+        focusInButton = New Button()
+        focusOutButton = New Button()
+        focusValue = New TextBox()
+        panValue = New TextBox()
+        tiltValue = New TextBox()
+        zoomValue = New TextBox()
+        panApply = New Button()
+        tiltApply = New Button()
+        zoomApply = New Button()
+        focusButton = New Button()
+        autoFocusButton = New Button()
+        irisMinus = New Button()
+        irisPlus = New Button()
+        shutterMinus = New Button()
+        shutterPlus = New Button()
+        gainMinus = New Button()
+        gainPlus = New Button()
+        iris = New ComboBox()
+        irisApply = New Button()
+        shutter = New ComboBox()
+        shutterApply = New Button()
+        gain = New TextBox()
+        gainApply = New Button()
+        autoExposureButton = New Button()
+        portLabel = New Label()
+        port = New NumericUpDown()
+        loginButton = New Button()
+        readButton = New Button()
+        speedLabel = New Label()
+        speed = New NumericUpDown()
+        message = New Label()
+        CType(port, System.ComponentModel.ISupportInitialize).BeginInit()
+        CType(speed, System.ComponentModel.ISupportInitialize).BeginInit()
+        SuspendLayout()
+        ' 
+        ' focusModeLabel
+        ' 
+        focusModeLabel.AutoSize = True
+        focusModeLabel.Font = New Font("Segoe UI", 8.25F)
+        focusModeLabel.Location = New Point(302, 92)
+        focusModeLabel.Name = "focusModeLabel"
+        focusModeLabel.Size = New Size(60, 13)
+        focusModeLabel.TabIndex = 0
+        focusModeLabel.Text = "Режим: —"
+        ' 
+        ' focusModeTimer
+        ' 
+        focusModeTimer.Interval = 2000
+        ' 
+        ' panLabel
+        ' 
+        panLabel.AutoSize = True
+        panLabel.Font = New Font("Segoe UI", 8.25F)
+        panLabel.Location = New Point(15, 17)
+        panLabel.Name = "panLabel"
+        panLabel.Size = New Size(54, 13)
+        panLabel.TabIndex = 1
+        panLabel.Text = "Поворот"
+        ' 
+        ' tiltLabel
+        ' 
+        tiltLabel.AutoSize = True
+        tiltLabel.Font = New Font("Segoe UI", 8.25F)
+        tiltLabel.Location = New Point(20, 42)
+        tiltLabel.Name = "tiltLabel"
+        tiltLabel.Size = New Size(47, 13)
+        tiltLabel.TabIndex = 2
+        tiltLabel.Text = "Наклон"
+        ' 
+        ' zoomLabel
+        ' 
+        zoomLabel.AutoSize = True
+        zoomLabel.Font = New Font("Segoe UI", 8.25F)
+        zoomLabel.Location = New Point(41, 66)
+        zoomLabel.Name = "zoomLabel"
+        zoomLabel.Size = New Size(26, 13)
+        zoomLabel.TabIndex = 3
+        zoomLabel.Text = "Зум"
+        ' 
+        ' focusLabel
+        ' 
+        focusLabel.AutoSize = True
+        focusLabel.Font = New Font("Segoe UI", 8.25F)
+        focusLabel.Location = New Point(29, 92)
+        focusLabel.Name = "focusLabel"
+        focusLabel.Size = New Size(37, 13)
+        focusLabel.TabIndex = 4
+        focusLabel.Text = "Фокус"
+        ' 
+        ' irisLabel
+        ' 
+        irisLabel.AutoSize = True
+        irisLabel.Font = New Font("Segoe UI", 8.25F)
+        irisLabel.Location = New Point(30, 119)
+        irisLabel.Name = "irisLabel"
+        irisLabel.Size = New Size(40, 13)
+        irisLabel.TabIndex = 5
+        irisLabel.Text = "Диаф."
+        ' 
+        ' shutterLabel
+        ' 
+        shutterLabel.AutoSize = True
+        shutterLabel.Font = New Font("Segoe UI", 8.25F)
+        shutterLabel.Location = New Point(25, 146)
+        shutterLabel.Name = "shutterLabel"
+        shutterLabel.Size = New Size(44, 13)
+        shutterLabel.TabIndex = 6
+        shutterLabel.Text = "Затвор"
+        ' 
+        ' gainLabel
+        ' 
+        gainLabel.AutoSize = True
+        gainLabel.Font = New Font("Segoe UI", 8.25F)
+        gainLabel.Location = New Point(13, 173)
+        gainLabel.Name = "gainLabel"
+        gainLabel.Size = New Size(57, 13)
+        gainLabel.TabIndex = 7
+        gainLabel.Text = "Усиление"
+        ' 
+        ' leftButton
+        ' 
+        leftButton.BackColor = Color.White
+        leftButton.Font = New Font("Tahoma", 8F)
+        leftButton.Location = New Point(71, 9)
+        leftButton.Name = "leftButton"
+        leftButton.Size = New Size(28, 28)
+        leftButton.TabIndex = 8
+        leftButton.Text = "◄"
+        leftButton.UseVisualStyleBackColor = False
+        ' 
+        ' rightButton
+        ' 
+        rightButton.BackColor = Color.White
+        rightButton.Font = New Font("Tahoma", 8F)
+        rightButton.Location = New Point(98, 9)
+        rightButton.Name = "rightButton"
+        rightButton.Size = New Size(28, 28)
+        rightButton.TabIndex = 9
+        rightButton.Text = "►"
+        rightButton.UseVisualStyleBackColor = False
+        ' 
+        ' upButton
+        ' 
+        upButton.BackColor = Color.White
+        upButton.Font = New Font("Tahoma", 8F)
+        upButton.Location = New Point(71, 34)
+        upButton.Name = "upButton"
+        upButton.Size = New Size(28, 28)
+        upButton.TabIndex = 10
+        upButton.Text = "▲"
+        upButton.UseVisualStyleBackColor = False
+        ' 
+        ' downButton
+        ' 
+        downButton.BackColor = Color.White
+        downButton.Font = New Font("Tahoma", 8F)
+        downButton.Location = New Point(98, 34)
+        downButton.Name = "downButton"
+        downButton.Size = New Size(28, 28)
+        downButton.TabIndex = 11
+        downButton.Text = "▼"
+        downButton.UseVisualStyleBackColor = False
+        ' 
+        ' zoomInButton
+        ' 
+        zoomInButton.Image = CType(resources.GetObject("zoomInButton.Image"), Image)
+        zoomInButton.Location = New Point(71, 59)
+        zoomInButton.Name = "zoomInButton"
+        zoomInButton.Size = New Size(28, 28)
+        zoomInButton.TabIndex = 12
+        ' 
+        ' zoomOutButton
+        ' 
+        zoomOutButton.Image = CType(resources.GetObject("zoomOutButton.Image"), Image)
+        zoomOutButton.Location = New Point(98, 59)
+        zoomOutButton.Name = "zoomOutButton"
+        zoomOutButton.Size = New Size(28, 28)
+        zoomOutButton.TabIndex = 13
+        ' 
+        ' focusInButton
+        ' 
+        focusInButton.Image = CType(resources.GetObject("focusInButton.Image"), Image)
+        focusInButton.Location = New Point(71, 85)
+        focusInButton.Name = "focusInButton"
+        focusInButton.Size = New Size(28, 28)
+        focusInButton.TabIndex = 14
+        ' 
+        ' focusOutButton
+        ' 
+        focusOutButton.Image = CType(resources.GetObject("focusOutButton.Image"), Image)
+        focusOutButton.Location = New Point(98, 85)
+        focusOutButton.Name = "focusOutButton"
+        focusOutButton.Size = New Size(28, 28)
+        focusOutButton.TabIndex = 15
+        ' 
+        ' focusValue
+        ' 
+        focusValue.BackColor = SystemColors.Control
+        focusValue.BorderStyle = BorderStyle.None
+        focusValue.Font = New Font("Segoe UI", 9F)
+        focusValue.Location = New Point(132, 92)
+        focusValue.Name = "focusValue"
+        focusValue.Size = New Size(36, 16)
+        focusValue.TabIndex = 22
+        focusValue.Text = "4096"
+        focusValue.TextAlign = HorizontalAlignment.Center
+        ' 
+        ' panValue
+        ' 
+        panValue.BackColor = SystemColors.Control
+        panValue.BorderStyle = BorderStyle.None
+        panValue.Font = New Font("Segoe UI", 9F)
+        panValue.Location = New Point(132, 17)
+        panValue.Name = "panValue"
+        panValue.Size = New Size(36, 16)
+        panValue.TabIndex = 16
+        panValue.Text = "00000"
+        panValue.TextAlign = HorizontalAlignment.Center
+        ' 
+        ' tiltValue
+        ' 
+        tiltValue.BackColor = SystemColors.Control
+        tiltValue.BorderStyle = BorderStyle.None
+        tiltValue.Font = New Font("Segoe UI", 9F)
+        tiltValue.Location = New Point(132, 42)
+        tiltValue.Name = "tiltValue"
+        tiltValue.Size = New Size(36, 16)
+        tiltValue.TabIndex = 17
+        tiltValue.Text = "00000"
+        tiltValue.TextAlign = HorizontalAlignment.Center
+        ' 
+        ' zoomValue
+        ' 
+        zoomValue.BackColor = SystemColors.Control
+        zoomValue.BorderStyle = BorderStyle.None
+        zoomValue.Font = New Font("Segoe UI", 9F)
+        zoomValue.Location = New Point(132, 67)
+        zoomValue.Name = "zoomValue"
+        zoomValue.Size = New Size(36, 16)
+        zoomValue.TabIndex = 18
+        zoomValue.Text = "00000"
+        zoomValue.TextAlign = HorizontalAlignment.Center
+        ' 
+        ' panApply
+        ' 
+        panApply.Cursor = Cursors.Hand
+        panApply.Font = New Font("Tahoma", 12F)
+        panApply.Location = New Point(174, 9)
+        panApply.Name = "panApply"
+        panApply.Size = New Size(28, 28)
+        panApply.TabIndex = 19
+        panApply.Text = "↵"
+        ' 
+        ' tiltApply
+        ' 
+        tiltApply.Cursor = Cursors.Hand
+        tiltApply.Font = New Font("Tahoma", 12F)
+        tiltApply.Location = New Point(174, 34)
+        tiltApply.Name = "tiltApply"
+        tiltApply.Size = New Size(28, 28)
+        tiltApply.TabIndex = 20
+        tiltApply.Text = "↵"
+        ' 
+        ' zoomApply
+        ' 
+        zoomApply.Cursor = Cursors.Hand
+        zoomApply.Font = New Font("Tahoma", 12F)
+        zoomApply.Location = New Point(174, 59)
+        zoomApply.Name = "zoomApply"
+        zoomApply.Size = New Size(28, 28)
+        zoomApply.TabIndex = 21
+        zoomApply.Text = "↵"
+        ' 
+        ' focusButton
+        ' 
+        focusButton.Cursor = Cursors.Hand
+        focusButton.Font = New Font("Tahoma", 12F)
+        focusButton.Location = New Point(174, 85)
+        focusButton.Name = "focusButton"
+        focusButton.Size = New Size(28, 28)
+        focusButton.TabIndex = 23
+        focusButton.Text = "↵"
+        ' 
+        ' autoFocusButton
+        ' 
+        autoFocusButton.Location = New Point(206, 85)
+        autoFocusButton.Name = "autoFocusButton"
+        autoFocusButton.Size = New Size(90, 28)
+        autoFocusButton.TabIndex = 24
+        autoFocusButton.Text = "Автофокус"
+        ' 
+        ' irisMinus
+        ' 
+        irisMinus.Image = CType(resources.GetObject("irisMinus.Image"), Image)
+        irisMinus.Location = New Point(71, 112)
+        irisMinus.Name = "irisMinus"
+        irisMinus.Size = New Size(28, 28)
+        irisMinus.TabIndex = 25
+        irisMinus.UseVisualStyleBackColor = True
+        ' 
+        ' irisPlus
+        ' 
+        irisPlus.Image = CType(resources.GetObject("irisPlus.Image"), Image)
+        irisPlus.Location = New Point(98, 112)
+        irisPlus.Name = "irisPlus"
+        irisPlus.Size = New Size(28, 28)
+        irisPlus.TabIndex = 26
+        irisPlus.UseVisualStyleBackColor = True
+        ' 
+        ' shutterMinus
+        ' 
+        shutterMinus.Image = CType(resources.GetObject("shutterMinus.Image"), Image)
+        shutterMinus.Location = New Point(71, 139)
+        shutterMinus.Name = "shutterMinus"
+        shutterMinus.Size = New Size(28, 28)
+        shutterMinus.TabIndex = 27
+        shutterMinus.UseVisualStyleBackColor = True
+        ' 
+        ' shutterPlus
+        ' 
+        shutterPlus.Image = CType(resources.GetObject("shutterPlus.Image"), Image)
+        shutterPlus.Location = New Point(98, 139)
+        shutterPlus.Name = "shutterPlus"
+        shutterPlus.Size = New Size(28, 28)
+        shutterPlus.TabIndex = 28
+        shutterPlus.UseVisualStyleBackColor = True
+        ' 
+        ' gainMinus
+        ' 
+        gainMinus.Image = CType(resources.GetObject("gainMinus.Image"), Image)
+        gainMinus.Location = New Point(71, 166)
+        gainMinus.Name = "gainMinus"
+        gainMinus.Size = New Size(28, 28)
+        gainMinus.TabIndex = 29
+        gainMinus.UseVisualStyleBackColor = True
+        ' 
+        ' gainPlus
+        ' 
+        gainPlus.Image = CType(resources.GetObject("gainPlus.Image"), Image)
+        gainPlus.Location = New Point(98, 166)
+        gainPlus.Name = "gainPlus"
+        gainPlus.Size = New Size(28, 28)
+        gainPlus.TabIndex = 30
+        gainPlus.UseVisualStyleBackColor = True
+        ' 
+        ' iris
+        ' 
+        iris.DropDownStyle = ComboBoxStyle.DropDownList
+        iris.Location = New Point(132, 116)
+        iris.Name = "iris"
+        iris.Size = New Size(110, 23)
+        iris.TabIndex = 31
+        ' 
+        ' irisApply
+        ' 
+        irisApply.Cursor = Cursors.Hand
+        irisApply.Font = New Font("Tahoma", 12F)
+        irisApply.Location = New Point(246, 112)
+        irisApply.Name = "irisApply"
+        irisApply.Size = New Size(28, 28)
+        irisApply.TabIndex = 32
+        irisApply.Text = "↵"
+        ' 
+        ' shutter
+        ' 
+        shutter.DropDownStyle = ComboBoxStyle.DropDownList
+        shutter.Location = New Point(132, 143)
+        shutter.Name = "shutter"
+        shutter.Size = New Size(110, 23)
+        shutter.TabIndex = 33
+        ' 
+        ' shutterApply
+        ' 
+        shutterApply.Cursor = Cursors.Hand
+        shutterApply.Font = New Font("Tahoma", 12F)
+        shutterApply.Location = New Point(246, 139)
+        shutterApply.Name = "shutterApply"
+        shutterApply.Size = New Size(28, 28)
+        shutterApply.TabIndex = 34
+        shutterApply.Text = "↵"
+        ' 
+        ' gain
+        ' 
+        gain.Location = New Point(132, 170)
+        gain.Name = "gain"
+        gain.Size = New Size(110, 23)
+        gain.TabIndex = 35
+        gain.TextAlign = HorizontalAlignment.Center
+        ' 
+        ' gainApply
+        ' 
+        gainApply.Cursor = Cursors.Hand
+        gainApply.Font = New Font("Tahoma", 12F)
+        gainApply.Location = New Point(246, 166)
+        gainApply.Name = "gainApply"
+        gainApply.Size = New Size(28, 28)
+        gainApply.TabIndex = 36
+        gainApply.Text = "↵"
+        ' 
+        ' autoExposureButton
+        ' 
+        autoExposureButton.Location = New Point(280, 166)
+        autoExposureButton.Name = "autoExposureButton"
+        autoExposureButton.Size = New Size(135, 28)
+        autoExposureButton.TabIndex = 37
+        autoExposureButton.Text = "Автоэкспозиция"
+        ' 
+        ' portLabel
+        ' 
+        portLabel.AutoSize = True
+        portLabel.Font = New Font("Segoe UI", 8.25F)
+        portLabel.Location = New Point(10, 211)
+        portLabel.Name = "portLabel"
+        portLabel.Size = New Size(57, 13)
+        portLabel.TabIndex = 38
+        portLabel.Text = "Порт SDK"
+        ' 
+        ' port
+        ' 
+        port.Location = New Point(80, 207)
+        port.Maximum = New Decimal(New Integer() {65535, 0, 0, 0})
+        port.Minimum = New Decimal(New Integer() {1, 0, 0, 0})
+        port.Name = "port"
+        port.Size = New Size(75, 23)
+        port.TabIndex = 39
+        port.Value = New Decimal(New Integer() {8000, 0, 0, 0})
+        ' 
+        ' loginButton
+        ' 
+        loginButton.Location = New Point(160, 204)
+        loginButton.Name = "loginButton"
+        loginButton.Size = New Size(90, 28)
+        loginButton.TabIndex = 40
+        loginButton.Text = "Вход SDK"
+        ' 
+        ' readButton
+        ' 
+        readButton.Location = New Point(255, 204)
+        readButton.Name = "readButton"
+        readButton.Size = New Size(105, 28)
+        readButton.TabIndex = 41
+        readButton.Text = "Прочитать"
+        ' 
+        ' speedLabel
+        ' 
+        speedLabel.AutoSize = True
+        speedLabel.Font = New Font("Segoe UI", 8.25F)
+        speedLabel.Location = New Point(10, 248)
+        speedLabel.Name = "speedLabel"
+        speedLabel.Size = New Size(57, 13)
+        speedLabel.TabIndex = 42
+        speedLabel.Text = "Скорость"
+        ' 
+        ' speed
+        ' 
+        speed.Location = New Point(80, 244)
+        speed.Maximum = New Decimal(New Integer() {7, 0, 0, 0})
+        speed.Minimum = New Decimal(New Integer() {1, 0, 0, 0})
+        speed.Name = "speed"
+        speed.Size = New Size(75, 23)
+        speed.TabIndex = 43
+        speed.Value = New Decimal(New Integer() {2, 0, 0, 0})
+        ' 
+        ' message
+        ' 
+        message.AutoSize = True
+        message.Font = New Font("Segoe UI", 8.25F)
+        message.Location = New Point(165, 248)
+        message.Name = "message"
+        message.Size = New Size(83, 13)
+        message.TabIndex = 44
+        message.Text = "SDK отключён"
+        ' 
+        ' CameraControlPanel
+        ' 
+        AutoScaleDimensions = New SizeF(7F, 15F)
+        AutoScaleMode = AutoScaleMode.Font
+        BorderStyle = BorderStyle.FixedSingle
+        Controls.Add(focusModeLabel)
+        Controls.Add(panLabel)
+        Controls.Add(tiltLabel)
+        Controls.Add(zoomLabel)
+        Controls.Add(focusLabel)
+        Controls.Add(irisLabel)
+        Controls.Add(shutterLabel)
+        Controls.Add(gainLabel)
+        Controls.Add(leftButton)
+        Controls.Add(rightButton)
+        Controls.Add(upButton)
+        Controls.Add(downButton)
+        Controls.Add(zoomInButton)
+        Controls.Add(zoomOutButton)
+        Controls.Add(focusInButton)
+        Controls.Add(focusOutButton)
+        Controls.Add(panValue)
+        Controls.Add(tiltValue)
+        Controls.Add(zoomValue)
+        Controls.Add(panApply)
+        Controls.Add(tiltApply)
+        Controls.Add(zoomApply)
+        Controls.Add(focusValue)
+        Controls.Add(focusButton)
+        Controls.Add(autoFocusButton)
+        Controls.Add(irisMinus)
+        Controls.Add(irisPlus)
+        Controls.Add(shutterMinus)
+        Controls.Add(shutterPlus)
+        Controls.Add(gainMinus)
+        Controls.Add(gainPlus)
+        Controls.Add(iris)
+        Controls.Add(irisApply)
+        Controls.Add(shutter)
+        Controls.Add(shutterApply)
+        Controls.Add(gain)
+        Controls.Add(gainApply)
+        Controls.Add(autoExposureButton)
+        Controls.Add(portLabel)
+        Controls.Add(port)
+        Controls.Add(loginButton)
+        Controls.Add(readButton)
+        Controls.Add(speedLabel)
+        Controls.Add(speed)
+        Controls.Add(message)
+        Margin = New Padding(2)
+        Name = "CameraControlPanel"
+        Size = New Size(430, 280)
+        CType(port, System.ComponentModel.ISupportInitialize).EndInit()
+        CType(speed, System.ComponentModel.ISupportInitialize).EndInit()
+        ResumeLayout(False)
+        PerformLayout()
     End Sub
 
     Protected Overrides Sub Dispose(disposing As Boolean)
