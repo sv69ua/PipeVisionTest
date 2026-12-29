@@ -512,7 +512,9 @@ Public Class CameraControlPanel
                 Dim document = System.Xml.Linq.XDocument.Parse(response)
                 Dim statusCode = document.Descendants().FirstOrDefault(Function(element) element.Name.LocalName = "statusCode")
                 If statusCode IsNot Nothing AndAlso statusCode.Value <> "1" AndAlso statusCode.Value <> "0" Then
-                    Throw New InvalidOperationException($"Камера отклонила однократную фокусировку (код {statusCode.Value})")
+                    Dim detail = document.Descendants().FirstOrDefault(Function(element) element.Name.LocalName = "subStatusCode")
+                    Dim description = If(detail Is Nothing, "", detail.Value)
+                    Throw New InvalidOperationException($"Камера отклонила однократную фокусировку (код {statusCode.Value}, {description})")
                 End If
             End If
         Finally
