@@ -125,12 +125,28 @@ Public Class CameraControlPanel
 
     Private Sub loginButton_Click(sender As Object, e As EventArgs) Handles loginButton.Click
         RunAction(Sub()
+                      focusCycleVersion += 1
                       connected = False
                       focusModeTimer.Stop()
                       focusModeLabel.Text = "Режим: —"
                       Connect(address, CInt(port.Value), user, password)
+                      Try
+                          ' При подключении фиксируем текущее положение объектива в ручном режиме.
+                          Dim lens = ReadLens()
+                          If lens.byFocusMode <> 1 OrElse lens.byAutoFocusMode <> 0 Then
+                              lens.byFocusMode = 1
+                              lens.byAutoFocusMode = 0
+                              WriteLens(lens)
+                          End If
+                          Dim actual = ReadLens()
+                          UpdateFocusMode(actual.byFocusMode)
+                          If actual.byFocusMode <> 1 Then Throw New InvalidOperationException("Камера не перешла в ручной режим")
+                      Catch
+                          Disconnect()
+                          Throw
+                      End Try
                       connected = True
-                      message.Text = "SDK подключён"
+                      message.Text = "SDK подключён, ручной режим подтверждён"
                       focusModeTimer.Start()
                       RefreshFocusMode()
                   End Sub)
@@ -154,6 +170,7 @@ Public Class CameraControlPanel
 
     ' Применение значения фокуса переводит объектив в ручной режим.
     Private Sub focusButton_Click(sender As Object, e As EventArgs) Handles focusButton.Click
+        focusCycleVersion += 1
         RunAction(Sub()
                       Dim position As UInteger
                       If Not UInteger.TryParse(focusValue.Text, position) OrElse position < 4096UI OrElse position > 49152UI Then
@@ -169,19 +186,66 @@ Public Class CameraControlPanel
                   End Sub)
     End Sub
 
-    ' Отправляем запрос One Push при ручном режиме, чтобы не включать постоянный автофокус.
-    Private Sub autoFocusButton_Click(sender As Object, e As EventArgs) Handles autoFocusButton.Click
-        RunAction(Sub()
-                      Dim cfg = ReadLens()
-                      If cfg.byFocusMode <> 1 OrElse cfg.byAutoFocusMode <> 0 Then
-                          cfg.byFocusMode = 1
-                          cfg.byAutoFocusMode = 0
-                          WriteLens(cfg)
-                      End If
-                      OnePushFocus()
-                      RefreshFocusMode()
-                      message.Text = "Команда однократной фокусировки отправлена"
-                  End Sub)
+    Private focusCycleVersion As Integer
+    Private focusCycleActive As Boolean
+
+    ' После включения автофокуса ждём стабилизации показаний объектива.
+    ' SDK не сообщает о завершении фокусировки, поэтому ожидание ограничено по времени.
+    Private Async Sub autoFocusButton_Click(sender As Object, e As EventArgs) Handles autoFocusButton.Click
+        If focusCycleActive Then Return
+        focusCycleActive = True
+        focusCycleVersion += 1
+        Dim version = focusCycleVersion
+        autoFocusButton.Enabled = False
+        Try
+            Dim cfg = ReadLens()
+            cfg.byFocusMode = 0
+            If cfg.byAutoFocusMode = 0 Then cfg.byAutoFocusMode = 1
+            WriteLens(cfg)
+            Dim actual = ReadLens()
+            UpdateFocusMode(actual.byFocusMode)
+            If actual.byFocusMode <> 0 OrElse actual.byAutoFocusMode = 0 Then
+                Throw New InvalidOperationException($"Камера не включила автофокус (режим {actual.byFocusMode}, настройка {actual.byAutoFocusMode})")
+            End If
+            message.Text = "Ожидание стабилизации фокуса"
+            Dim previous = actual.dwFocusPos
+            Dim stable As Integer = 0
+            Dim settled As Boolean = False
+            For sample As Integer = 1 To 20
+                Await System.Threading.Tasks.Task.Delay(500)
+                If closed OrElse Not connected OrElse version <> focusCycleVersion Then Return
+                actual = ReadLens()
+                If actual.byFocusMode <> 0 Then Throw New InvalidOperationException("Режим фокуса изменён во время ожидания")
+                If actual.dwFocusPos = previous Then
+                    stable += 1
+                Else
+                    stable = 0
+                End If
+                previous = actual.dwFocusPos
+                If sample >= 6 AndAlso stable >= 4 Then
+                    settled = True
+                    Exit For
+                End If
+            Next
+            If actual.dwFocusPos < 4096UI OrElse actual.dwFocusPos > 49152UI Then
+                Throw New InvalidOperationException($"Камера вернула недопустимое положение фокуса: {actual.dwFocusPos}")
+            End If
+            ' Передаём последнее измеренное положение при переходе в ручной режим.
+            actual.byFocusMode = 1
+            actual.byAutoFocusMode = 0
+            WriteLens(actual)
+            Dim locked = ReadLens()
+            UpdateFocusMode(locked.byFocusMode)
+            focusValue.Text = locked.dwFocusPos.ToString()
+            If locked.byFocusMode <> 1 Then Throw New InvalidOperationException("Камера не перешла в ручной режим")
+            message.Text = If(settled, "Фокус стабилизировался, включён ручной режим", "Время ожидания истекло, включён ручной режим")
+        Catch ex As Exception
+            message.Text = ex.Message
+            RefreshFocusMode()
+        Finally
+            focusCycleActive = False
+            If Not closed Then autoFocusButton.Enabled = True
+        End Try
     End Sub
 
     ' Периодически сверяем индикатор с режимом, который сообщает камера.
@@ -359,6 +423,7 @@ Public Class CameraControlPanel
     Public Sub Shutdown()
         If closed Then Return
         closed = True
+        focusCycleVersion += 1
         focusModeTimer.Stop()
         StopMove()
         Disconnect()
@@ -447,7 +512,9 @@ Public Class CameraControlPanel
                 Dim document = System.Xml.Linq.XDocument.Parse(response)
                 Dim statusCode = document.Descendants().FirstOrDefault(Function(element) element.Name.LocalName = "statusCode")
                 If statusCode IsNot Nothing AndAlso statusCode.Value <> "1" AndAlso statusCode.Value <> "0" Then
-                    Throw New InvalidOperationException($"Камера отклонила однократную фокусировку (код {statusCode.Value})")
+                    Dim detail = document.Descendants().FirstOrDefault(Function(element) element.Name.LocalName = "subStatusCode")
+                    Dim description = If(detail Is Nothing, "", detail.Value)
+                    Throw New InvalidOperationException($"Камера отклонила однократную фокусировку (код {statusCode.Value}, {description})")
                 End If
             End If
         Finally
