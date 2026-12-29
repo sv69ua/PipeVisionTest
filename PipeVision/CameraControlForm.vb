@@ -14,7 +14,6 @@ Public Class CameraControlForm
         cameraPanel.Configure(ip, login, pass)
     End Sub
 
-
 End Class
 
 
