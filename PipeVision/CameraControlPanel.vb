@@ -230,7 +230,7 @@ Public Class CameraControlPanel
             If actual.dwFocusPos < 4096UI OrElse actual.dwFocusPos > 49152UI Then
                 Throw New InvalidOperationException($"Камера вернула недопустимое положение фокуса: {actual.dwFocusPos}")
             End If
-            ' Передаём последнее измеренное положение при переходе в ручной режим.
+            ' Передаём последнее измеренное положение при переходе в ручной режим..
             actual.byFocusMode = 1
             actual.byAutoFocusMode = 0
             WriteLens(actual)
