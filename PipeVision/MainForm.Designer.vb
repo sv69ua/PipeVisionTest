@@ -10,7 +10,8 @@ Partial Class MainForm
     Friend WithEvents connectButton As Button
     Friend WithEvents stopButton As Button
     Friend WithEvents cameraButton As Button
-    Friend WithEvents contours As CheckBox
+    Friend WithEvents contour1 As CheckBox
+    Friend WithEvents contour2 As CheckBox
     Friend WithEvents status As Label
     Friend WithEvents video As PictureBox
     Friend WithEvents ipLabel As Label
@@ -28,7 +29,8 @@ Partial Class MainForm
         connectButton = New Button()
         stopButton = New Button()
         cameraButton = New Button()
-        contours = New CheckBox()
+        contour1 = New CheckBox()
+        contour2 = New CheckBox()
         status = New Label()
         video = New PictureBox()
         toolbar.SuspendLayout()
@@ -47,7 +49,8 @@ Partial Class MainForm
         toolbar.Controls.Add(connectButton)
         toolbar.Controls.Add(stopButton)
         toolbar.Controls.Add(cameraButton)
-        toolbar.Controls.Add(contours)
+        toolbar.Controls.Add(contour1)
+        toolbar.Controls.Add(contour2)
         toolbar.Controls.Add(status)
         toolbar.Dock = DockStyle.Top
         toolbar.Location = New Point(0, 0)
@@ -136,16 +139,20 @@ Partial Class MainForm
         cameraButton.TabIndex = 8
         cameraButton.Text = "Управление камерой"
         ' 
-        ' contours
+        ' contour1
         ' 
-        contours.AutoSize = True
-        contours.Checked = True
-        contours.CheckState = CheckState.Checked
-        contours.Location = New Point(793, 11)
-        contours.Name = "contours"
-        contours.Size = New Size(74, 19)
-        contours.TabIndex = 9
-        contours.Text = "Контуры"
+        contour1.AutoSize = True
+        contour1.Checked = True
+        contour1.CheckState = CheckState.Checked
+        contour1.Location = New Point(793, 11)
+        contour1.Name = "contour1"
+        contour1.Size = New Size(74, 19)
+        contour1.TabIndex = 9
+        contour1.Text = "Контур1"
+        contour2.AutoSize = True
+        contour2.Name = "contour2"
+        contour2.TabIndex = 10
+        contour2.Text = "Контур2"
         ' 
         ' status
         ' 
