@@ -337,9 +337,9 @@ Public Class CameraControlPanel
             Case NameOf(downButton)
                 command = 22
             Case NameOf(zoomInButton)
-                command = 11
-            Case NameOf(zoomOutButton)
                 command = 12
+            Case NameOf(zoomOutButton)
+                command = 11
             Case NameOf(focusInButton)
                 command = 14
             Case NameOf(focusOutButton)
