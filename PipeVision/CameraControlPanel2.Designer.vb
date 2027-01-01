@@ -1,7 +1,11 @@
-﻿Imports System.Drawing
+Imports System.Drawing
 Imports System.Windows.Forms
 
 Partial Class CameraControlPanel2
+    Friend WithEvents valueModeButton As Button
+    Private valueModeMenu As ContextMenuStrip
+    Friend WithEvents valueOutputItem As ToolStripMenuItem
+    Friend WithEvents valueInputItem As ToolStripMenuItem
     Friend WithEvents applyButton As Button
     Private components As System.ComponentModel.IContainer
     Friend WithEvents focusModeLabel As Label
@@ -43,6 +47,10 @@ Partial Class CameraControlPanel2
     Private Sub InitializeComponent()
         components = New System.ComponentModel.Container()
         Dim resources As System.ComponentModel.ComponentResourceManager = New System.ComponentModel.ComponentResourceManager(GetType(CameraControlPanel2))
+        valueModeMenu = New ContextMenuStrip(components)
+        valueOutputItem = New ToolStripMenuItem()
+        valueInputItem = New ToolStripMenuItem()
+        valueModeButton = New Button()
         applyButton = New Button()
         focusModeLabel = New Label()
         focusModeTimer = New Timer(components)
@@ -79,7 +87,34 @@ Partial Class CameraControlPanel2
         loginButton = New Button()
         readButton = New Button()
         message = New Label()
+        valueModeMenu.SuspendLayout()
         SuspendLayout()
+        ' 
+        ' valueModeMenu
+        ' 
+        valueModeMenu.Items.AddRange(New ToolStripItem() {valueOutputItem, valueInputItem})
+        valueModeMenu.Name = "valueModeMenu"
+        valueModeMenu.Size = New Size(110, 48)
+        ' 
+        ' valueOutputItem
+        ' 
+        valueOutputItem.Name = "valueOutputItem"
+        valueOutputItem.Size = New Size(109, 22)
+        valueOutputItem.Text = "Вывод"
+        ' 
+        ' valueInputItem
+        ' 
+        valueInputItem.Name = "valueInputItem"
+        valueInputItem.Size = New Size(109, 22)
+        valueInputItem.Text = "Ввод"
+        ' 
+        ' valueModeButton
+        ' 
+        valueModeButton.Location = New Point(335, 219)
+        valueModeButton.Name = "valueModeButton"
+        valueModeButton.Size = New Size(80, 24)
+        valueModeButton.TabIndex = 45
+        valueModeButton.Text = "Вывод  | ▼"
         ' 
         ' applyButton
         ' 
@@ -355,6 +390,7 @@ Partial Class CameraControlPanel2
         ' iris
         ' 
         iris.DropDownStyle = ComboBoxStyle.DropDownList
+        iris.DrawMode = DrawMode.OwnerDrawFixed
         iris.Location = New Point(132, 114)
         iris.Name = "iris"
         iris.Size = New Size(80, 23)
@@ -363,6 +399,7 @@ Partial Class CameraControlPanel2
         ' shutter
         ' 
         shutter.DropDownStyle = ComboBoxStyle.DropDownList
+        shutter.DrawMode = DrawMode.OwnerDrawFixed
         shutter.Location = New Point(132, 142)
         shutter.Name = "shutter"
         shutter.Size = New Size(80, 23)
@@ -414,6 +451,7 @@ Partial Class CameraControlPanel2
         ' 
         AutoScaleDimensions = New SizeF(7F, 15F)
         AutoScaleMode = AutoScaleMode.Font
+        Controls.Add(valueModeButton)
         Controls.Add(applyButton)
         Controls.Add(focusModeLabel)
         Controls.Add(panLabel)
@@ -452,6 +490,7 @@ Partial Class CameraControlPanel2
         Margin = New Padding(2)
         Name = "CameraControlPanel2"
         Size = New Size(432, 343)
+        valueModeMenu.ResumeLayout(False)
         ResumeLayout(False)
         PerformLayout()
     End Sub

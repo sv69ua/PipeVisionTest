@@ -1,4 +1,4 @@
-﻿Imports System.Runtime.InteropServices
+Imports System.Runtime.InteropServices
 Imports System.Text
 Imports QuickNV.HikvisionNetSDK.Defines
 Imports QuickNV.HikvisionNetSDK.Methods
@@ -22,8 +22,54 @@ Public Class CameraControlPanel2
     Public Sub New()
         InitializeComponent()
         PopulateOptions()
+        SetValueMode(False)
     End Sub
 
+    Private editingValues As Boolean
+
+    ' Рисуем фон закрытого списка с учётом BackColor, который системная отрисовка может игнорировать.
+    Private Sub exposureCombo_DrawItem(sender As Object, e As DrawItemEventArgs) Handles iris.DrawItem, shutter.DrawItem
+        Dim box = DirectCast(sender, ComboBox)
+        Dim isEditField = (e.State And DrawItemState.ComboBoxEdit) = DrawItemState.ComboBoxEdit
+        Dim isSelected = (e.State And DrawItemState.Selected) = DrawItemState.Selected
+        Dim background = If(Not isEditField AndAlso isSelected, SystemColors.Highlight, box.BackColor)
+        Dim foreground = If(Not isEditField AndAlso isSelected, SystemColors.HighlightText, box.ForeColor)
+        Using brush As New SolidBrush(background)
+            e.Graphics.FillRectangle(brush, e.Bounds)
+        End Using
+        ' При отсутствии выбранного пункта оставляем поле пустым.
+        Dim itemText = If(e.Index >= 0 AndAlso e.Index < box.Items.Count, box.GetItemText(box.Items(e.Index)), String.Empty)
+        TextRenderer.DrawText(e.Graphics, itemText, box.Font, e.Bounds, foreground, TextFormatFlags.Left Or TextFormatFlags.VerticalCenter Or TextFormatFlags.NoPrefix)
+        If Not isEditField Then e.DrawFocusRectangle()
+    End Sub
+
+    ' Меняем оформление полей. Списки остаются на месте и сохраняют своё поведение.
+    Private Sub SetValueMode(editing As Boolean)
+        editingValues = editing
+        valueModeButton.Text = If(editing, "Ввод |▼", "Вывод |▼")
+        valueOutputItem.Checked = Not editing
+        valueInputItem.Checked = editing
+        For Each field As TextBox In {focusValue, panValue, tiltValue, zoomValue, gain}
+            field.ReadOnly = Not editing
+            field.BackColor = If(editing, Color.White, SystemColors.Control)
+            field.BorderStyle = If(editing, BorderStyle.Fixed3D, BorderStyle.None)
+        Next
+        iris.BackColor = If(editing, Color.White, SystemColors.Control)
+        shutter.BackColor = If(editing, Color.White, SystemColors.Control)
+    End Sub
+
+    ' Кнопка открывает список режимов под полем управления.
+    Private Sub valueModeButton_Click(sender As Object, e As EventArgs) Handles valueModeButton.Click
+        valueModeMenu.Show(valueModeButton, New Point(0, valueModeButton.Height))
+    End Sub
+
+    Private Sub valueOutputItem_Click(sender As Object, e As EventArgs) Handles valueOutputItem.Click
+        SetValueMode(False)
+    End Sub
+
+    Private Sub valueInputItem_Click(sender As Object, e As EventArgs) Handles valueInputItem.Click
+        SetValueMode(True)
+    End Sub
     ' Сохраняет параметры подключения к камере.
     ' ip — IPv4-адрес камеры.
     ' login — Имя пользователя камеры.
