@@ -99,6 +99,9 @@ Partial Class CameraControlPanel
         speedLabel = New Label()
         speed = New NumericUpDown()
         message = New Label()
+        Button1 = New Button()
+        Button2 = New Button()
+        Button3 = New Button()
         CType(port, System.ComponentModel.ISupportInitialize).BeginInit()
         CType(speed, System.ComponentModel.ISupportInitialize).BeginInit()
         SuspendLayout()
@@ -107,7 +110,7 @@ Partial Class CameraControlPanel
         ' 
         focusModeLabel.AutoSize = True
         focusModeLabel.Font = New Font("Segoe UI", 8.25F)
-        focusModeLabel.Location = New Point(302, 92)
+        focusModeLabel.Location = New Point(290, 76)
         focusModeLabel.Name = "focusModeLabel"
         focusModeLabel.Size = New Size(60, 13)
         focusModeLabel.TabIndex = 0
@@ -161,11 +164,11 @@ Partial Class CameraControlPanel
         ' 
         irisLabel.AutoSize = True
         irisLabel.Font = New Font("Segoe UI", 8.25F)
-        irisLabel.Location = New Point(30, 119)
+        irisLabel.Location = New Point(9, 118)
         irisLabel.Name = "irisLabel"
-        irisLabel.Size = New Size(40, 13)
+        irisLabel.Size = New Size(58, 13)
         irisLabel.TabIndex = 5
-        irisLabel.Text = "Диаф."
+        irisLabel.Text = "Диафраг."
         ' 
         ' shutterLabel
         ' 
@@ -265,57 +268,49 @@ Partial Class CameraControlPanel
         ' 
         ' focusValue
         ' 
-        focusValue.BackColor = SystemColors.Control
-        focusValue.BorderStyle = BorderStyle.None
+        focusValue.BackColor = Color.White
         focusValue.Font = New Font("Segoe UI", 9F)
-        focusValue.Location = New Point(132, 92)
+        focusValue.Location = New Point(132, 88)
         focusValue.Name = "focusValue"
-        focusValue.Size = New Size(36, 16)
+        focusValue.Size = New Size(80, 23)
         focusValue.TabIndex = 22
-        focusValue.Text = "4096"
-        focusValue.TextAlign = HorizontalAlignment.Center
+        focusValue.Text = "00000"
         ' 
         ' panValue
         ' 
-        panValue.BackColor = SystemColors.Control
-        panValue.BorderStyle = BorderStyle.None
+        panValue.BackColor = Color.White
         panValue.Font = New Font("Segoe UI", 9F)
-        panValue.Location = New Point(132, 17)
+        panValue.Location = New Point(132, 13)
         panValue.Name = "panValue"
-        panValue.Size = New Size(36, 16)
+        panValue.Size = New Size(80, 23)
         panValue.TabIndex = 16
         panValue.Text = "00000"
-        panValue.TextAlign = HorizontalAlignment.Center
         ' 
         ' tiltValue
         ' 
-        tiltValue.BackColor = SystemColors.Control
-        tiltValue.BorderStyle = BorderStyle.None
+        tiltValue.BackColor = Color.White
         tiltValue.Font = New Font("Segoe UI", 9F)
-        tiltValue.Location = New Point(132, 42)
+        tiltValue.Location = New Point(132, 38)
         tiltValue.Name = "tiltValue"
-        tiltValue.Size = New Size(36, 16)
+        tiltValue.Size = New Size(80, 23)
         tiltValue.TabIndex = 17
         tiltValue.Text = "00000"
-        tiltValue.TextAlign = HorizontalAlignment.Center
         ' 
         ' zoomValue
         ' 
-        zoomValue.BackColor = SystemColors.Control
-        zoomValue.BorderStyle = BorderStyle.None
+        zoomValue.BackColor = Color.White
         zoomValue.Font = New Font("Segoe UI", 9F)
-        zoomValue.Location = New Point(132, 67)
+        zoomValue.Location = New Point(132, 62)
         zoomValue.Name = "zoomValue"
-        zoomValue.Size = New Size(36, 16)
+        zoomValue.Size = New Size(80, 23)
         zoomValue.TabIndex = 18
         zoomValue.Text = "00000"
-        zoomValue.TextAlign = HorizontalAlignment.Center
         ' 
         ' panApply
         ' 
         panApply.Cursor = Cursors.Hand
         panApply.Font = New Font("Tahoma", 12F)
-        panApply.Location = New Point(174, 9)
+        panApply.Location = New Point(218, 9)
         panApply.Name = "panApply"
         panApply.Size = New Size(28, 28)
         panApply.TabIndex = 19
@@ -325,7 +320,7 @@ Partial Class CameraControlPanel
         ' 
         tiltApply.Cursor = Cursors.Hand
         tiltApply.Font = New Font("Tahoma", 12F)
-        tiltApply.Location = New Point(174, 34)
+        tiltApply.Location = New Point(218, 34)
         tiltApply.Name = "tiltApply"
         tiltApply.Size = New Size(28, 28)
         tiltApply.TabIndex = 20
@@ -335,7 +330,7 @@ Partial Class CameraControlPanel
         ' 
         zoomApply.Cursor = Cursors.Hand
         zoomApply.Font = New Font("Tahoma", 12F)
-        zoomApply.Location = New Point(174, 59)
+        zoomApply.Location = New Point(218, 59)
         zoomApply.Name = "zoomApply"
         zoomApply.Size = New Size(28, 28)
         zoomApply.TabIndex = 21
@@ -345,7 +340,7 @@ Partial Class CameraControlPanel
         ' 
         focusButton.Cursor = Cursors.Hand
         focusButton.Font = New Font("Tahoma", 12F)
-        focusButton.Location = New Point(174, 85)
+        focusButton.Location = New Point(218, 85)
         focusButton.Name = "focusButton"
         focusButton.Size = New Size(28, 28)
         focusButton.TabIndex = 23
@@ -353,7 +348,7 @@ Partial Class CameraControlPanel
         ' 
         ' autoFocusButton
         ' 
-        autoFocusButton.Location = New Point(206, 85)
+        autoFocusButton.Location = New Point(280, 92)
         autoFocusButton.Name = "autoFocusButton"
         autoFocusButton.Size = New Size(90, 28)
         autoFocusButton.TabIndex = 24
@@ -416,16 +411,16 @@ Partial Class CameraControlPanel
         ' iris
         ' 
         iris.DropDownStyle = ComboBoxStyle.DropDownList
-        iris.Location = New Point(132, 116)
+        iris.Location = New Point(132, 114)
         iris.Name = "iris"
-        iris.Size = New Size(110, 23)
+        iris.Size = New Size(80, 23)
         iris.TabIndex = 31
         ' 
         ' irisApply
         ' 
         irisApply.Cursor = Cursors.Hand
         irisApply.Font = New Font("Tahoma", 12F)
-        irisApply.Location = New Point(246, 112)
+        irisApply.Location = New Point(218, 111)
         irisApply.Name = "irisApply"
         irisApply.Size = New Size(28, 28)
         irisApply.TabIndex = 32
@@ -434,16 +429,16 @@ Partial Class CameraControlPanel
         ' shutter
         ' 
         shutter.DropDownStyle = ComboBoxStyle.DropDownList
-        shutter.Location = New Point(132, 143)
+        shutter.Location = New Point(132, 142)
         shutter.Name = "shutter"
-        shutter.Size = New Size(110, 23)
+        shutter.Size = New Size(80, 23)
         shutter.TabIndex = 33
         ' 
         ' shutterApply
         ' 
         shutterApply.Cursor = Cursors.Hand
         shutterApply.Font = New Font("Tahoma", 12F)
-        shutterApply.Location = New Point(246, 139)
+        shutterApply.Location = New Point(218, 138)
         shutterApply.Name = "shutterApply"
         shutterApply.Size = New Size(28, 28)
         shutterApply.TabIndex = 34
@@ -451,17 +446,17 @@ Partial Class CameraControlPanel
         ' 
         ' gain
         ' 
-        gain.Location = New Point(132, 170)
+        gain.Location = New Point(132, 169)
         gain.Name = "gain"
-        gain.Size = New Size(110, 23)
+        gain.Size = New Size(80, 23)
         gain.TabIndex = 35
-        gain.TextAlign = HorizontalAlignment.Center
+        gain.Text = "00000"
         ' 
         ' gainApply
         ' 
         gainApply.Cursor = Cursors.Hand
         gainApply.Font = New Font("Tahoma", 12F)
-        gainApply.Location = New Point(246, 166)
+        gainApply.Location = New Point(218, 165)
         gainApply.Name = "gainApply"
         gainApply.Size = New Size(28, 28)
         gainApply.TabIndex = 36
@@ -541,11 +536,40 @@ Partial Class CameraControlPanel
         message.TabIndex = 44
         message.Text = "SDK отключён"
         ' 
+        ' Button1
+        ' 
+        Button1.Cursor = Cursors.Hand
+        Button1.Font = New Font("Tahoma", 12F)
+        Button1.Location = New Point(218, 166)
+        Button1.Name = "Button1"
+        Button1.Size = New Size(28, 28)
+        Button1.TabIndex = 36
+        Button1.Text = "↵"
+        ' 
+        ' Button2
+        ' 
+        Button2.Cursor = Cursors.Hand
+        Button2.Font = New Font("Tahoma", 12F)
+        Button2.Location = New Point(218, 139)
+        Button2.Name = "Button2"
+        Button2.Size = New Size(28, 28)
+        Button2.TabIndex = 34
+        Button2.Text = "↵"
+        ' 
+        ' Button3
+        ' 
+        Button3.Cursor = Cursors.Hand
+        Button3.Font = New Font("Tahoma", 12F)
+        Button3.Location = New Point(218, 112)
+        Button3.Name = "Button3"
+        Button3.Size = New Size(28, 28)
+        Button3.TabIndex = 32
+        Button3.Text = "↵"
+        ' 
         ' CameraControlPanel
         ' 
         AutoScaleDimensions = New SizeF(7F, 15F)
         AutoScaleMode = AutoScaleMode.Font
-        BorderStyle = BorderStyle.FixedSingle
         Controls.Add(focusModeLabel)
         Controls.Add(panLabel)
         Controls.Add(tiltLabel)
@@ -578,10 +602,13 @@ Partial Class CameraControlPanel
         Controls.Add(gainMinus)
         Controls.Add(gainPlus)
         Controls.Add(iris)
+        Controls.Add(Button3)
         Controls.Add(irisApply)
         Controls.Add(shutter)
+        Controls.Add(Button2)
         Controls.Add(shutterApply)
         Controls.Add(gain)
+        Controls.Add(Button1)
         Controls.Add(gainApply)
         Controls.Add(autoExposureButton)
         Controls.Add(portLabel)
@@ -593,7 +620,7 @@ Partial Class CameraControlPanel
         Controls.Add(message)
         Margin = New Padding(2)
         Name = "CameraControlPanel"
-        Size = New Size(430, 280)
+        Size = New Size(432, 351)
         CType(port, System.ComponentModel.ISupportInitialize).EndInit()
         CType(speed, System.ComponentModel.ISupportInitialize).EndInit()
         ResumeLayout(False)
@@ -610,6 +637,10 @@ Partial Class CameraControlPanel
             MyBase.Dispose(disposing)
         End Try
     End Sub
+
+    Friend WithEvents Button1 As Button
+    Friend WithEvents Button2 As Button
+    Friend WithEvents Button3 As Button
 End Class
 
 

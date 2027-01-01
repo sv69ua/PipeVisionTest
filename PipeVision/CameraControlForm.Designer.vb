@@ -3,11 +3,11 @@ Imports System.Windows.Forms
 
 Partial Class CameraControlForm
     Private components As System.ComponentModel.IContainer
-    Friend WithEvents cameraPanel As CameraControlPanel
+    Friend WithEvents cameraPanel As CameraControlPanel2
 
     <System.Diagnostics.DebuggerStepThrough>
     Private Sub InitializeComponent()
-        cameraPanel = New CameraControlPanel()
+        cameraPanel = New CameraControlPanel2()
         SuspendLayout()
         ' 
         ' cameraPanel

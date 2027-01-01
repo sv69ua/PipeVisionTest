@@ -5,17 +5,17 @@ Imports QuickNV.HikvisionNetSDK.Methods
 Imports System.Windows.Forms
 Imports System.Drawing
 
+' Контрол управления настройками и движением камеры.
 Public Class CameraControlPanel
     Inherits UserControl
 
-
-    Private address As String
-    Private user As String
-    Private password As String
-    Private activeCommand As Integer = -1
-    Private activeSpeed As Integer
-    Private connected As Boolean
-    Private closed As Boolean
+    Private address As String               ' Адрес камеры или сетевой адрес подключения.
+    Private user As String                  ' Имя пользователя камеры.
+    Private password As String              ' Пароль для подключения к камере.
+    Private activeCommand As Integer = -1   ' Код текущей команды движения; −1 означает отсутствие движения.
+    Private activeSpeed As Integer          ' Скорость текущего движения.
+    Private connected As Boolean            ' Признак открытого подключения к камере.
+    Private closed As Boolean               ' Признак завершения работы контрола.
 
     ' Создаём элементы из дизайнера и заполняем списки значениями SDK.
     Public Sub New()
@@ -23,21 +23,32 @@ Public Class CameraControlPanel
         PopulateOptions()
     End Sub
 
+    ' Сохраняет параметры подключения к камере.
+    ' ip — IPv4-адрес камеры.
+    ' login — Имя пользователя камеры.
+    ' pass — Пароль камеры.
     Public Sub Configure(ip As String, login As String, pass As String)
         address = ip
         user = login
         password = pass
     End Sub
 
+    ' Вариант настройки с кодом SDK и подписью.
     Private NotInheritable Class SettingOption
+        ' Код настройки, передаваемый SDK.
         Public ReadOnly Code As Integer
+        ' Текст подписи размеров.
         Private ReadOnly caption As String
 
+        ' Создаёт экземпляр и выполняет начальную настройку.
+        ' value — Код варианта настройки.
+        ' label — Подпись варианта.
         Public Sub New(value As Integer, label As String)
             Code = value
             caption = label
         End Sub
 
+        ' Возвращает подпись для отображения варианта в списке.
         Public Overrides Function ToString() As String
             Return caption
         End Function
@@ -45,19 +56,27 @@ Public Class CameraControlPanel
 
     ' Сопоставляем понятные подписи с кодами диафрагмы и выдержки.
     Private Sub PopulateOptions()
+        ' Поддерживаемые коды диафрагмы.
         Dim irisCodes As Integer() = {160, 200, 240, 280, 340, 400, 480, 560, 680, 960, 1100, 1400, 1600, 1900, 2200}
+        ' Код диафрагмы текущего варианта.
         For Each code In irisCodes
             iris.Items.Add(New SettingOption(code, $"f/{(code / 100.0).ToString("0.##", Globalization.CultureInfo.InvariantCulture)}"))
         Next
+        ' Подписи вариантов выдержки по коду SDK.
         Dim captions As String() = {"Выкл.", "авто ×1", "авто ×2", "авто ×4", "авто ×8", "авто ×16", "авто ×32", "авто ×64", "авто ×128", "1/1", "1/2", "1/3", "1/4", "1/6", "1/8", "1/12", "1/15", "1/25", "1/30", "1/50", "1/60", "1/75", "1/90", "1/100", "1/120", "1/125", "1/150", "1/180", "1/200", "1/215", "1/250", "1/300", "1/350", "1/425", "1/500", "1/600", "1/725", "1/1000", "1/1250", "1/1500", "1/1750", "1/2000", "1/2500", "1/3000", "1/3500", "1/4000", "1/6000", "1/10000", "1/30000", "1/100000", "1/175", "1/195", "1/225", "1/230"}
+        ' Порядок отображения кодов выдержки.
         Dim shutterOrder = Enumerable.Range(0, 27).Concat({50, 27, 51, 28, 29, 52, 53}).Concat(Enumerable.Range(30, 20))
+        ' Код варианта настройки SDK.
         For Each code In shutterOrder
             shutter.Items.Add(New SettingOption(code, captions(code)))
         Next
     End Sub
 
     ' Показываем значение камеры, даже если его нет в стандартном списке.
+    ' box — Список вариантов настройки.
+    ' code — Код варианта настройки SDK.
     Private Shared Sub SelectCode(box As ComboBox, code As Integer)
+        ' Индекс текущего элемента.
         For index As Integer = 0 To box.Items.Count - 1
             If DirectCast(box.Items(index), SettingOption).Code = code Then
                 box.SelectedIndex = index
@@ -69,11 +88,16 @@ Public Class CameraControlPanel
     End Sub
 
     ' Кнопки шага выбирают соседнее значение и сразу отправляют его камере.
+    ' box — Список вариантов настройки.
+    ' direction — Направление шага по списку.
+    ' setting — Имя изменяемого параметра экспозиции.
     Private Sub StepOption(box As ComboBox, direction As Integer, setting As String)
         If box.SelectedIndex < 0 Then
+            ' Текущая конфигурация камеры для чтения или изменения.
             Dim cfg = ReadExposure()
             SelectCode(box, If(setting = "iris", cfg.iIrisSet, CInt(cfg.byShutterSet)))
         End If
+        ' Индекс следующего допустимого варианта.
         Dim nextIndex = Math.Clamp(box.SelectedIndex + direction, 0, box.Items.Count - 1)
         If nextIndex = box.SelectedIndex Then Return
         box.SelectedIndex = nextIndex
@@ -81,7 +105,9 @@ Public Class CameraControlPanel
     End Sub
 
     ' Шаг усиления задаётся в дБ. В SDK значение передаётся в сотых долях дБ.
+    ' delta — Изменение усиления в децибелах.
     Private Sub StepGain(delta As Decimal)
+        ' Усиление в децибелах после разбора введённого текста.
         Dim value As Decimal
         If Not Decimal.TryParse(gain.Text, Globalization.NumberStyles.Number, Globalization.CultureInfo.CurrentCulture, value) Then
             value = ReadExposure().iGainSet / 100D
@@ -92,7 +118,9 @@ Public Class CameraControlPanel
     End Sub
 
     ' При изменении одного параметра сохраняем остальные настройки экспозиции.
+    ' setting — Имя изменяемого параметра экспозиции.
     Private Sub ApplyExposure(setting As String)
+        ' Текущая конфигурация камеры для чтения или изменения.
         Dim cfg = ReadExposure()
         Select Case setting
             Case "iris"
@@ -102,6 +130,7 @@ Public Class CameraControlPanel
                 If shutter.SelectedItem Is Nothing Then Throw New InvalidOperationException("Выберите выдержку")
                 cfg.byShutterSet = CByte(DirectCast(shutter.SelectedItem, SettingOption).Code)
             Case "gain"
+                ' Усиление в децибелах после разбора введённого текста.
                 Dim value As Decimal
                 If Not Decimal.TryParse(gain.Text, Globalization.NumberStyles.Number, Globalization.CultureInfo.CurrentCulture, value) OrElse value < -60D OrElse value > 60D Then
                     Throw New ArgumentException("Усиление должно быть числом от -60 до 60 дБ")
@@ -113,8 +142,8 @@ Public Class CameraControlPanel
         message.Text = "Экспозиция применена"
     End Sub
 
-
     ' Общая обработка ошибок для действий, выполняемых кнопками.
+    ' action — Действие, выполняемое с обработкой исключений.
     Private Sub RunAction(action As Action)
         Try
             action()
@@ -123,6 +152,9 @@ Public Class CameraControlPanel
         End Try
     End Sub
 
+    ' Подключает камеру и подтверждает ручной режим фокусировки.
+    ' sender — Объект, вызвавший событие.
+    ' e — Данные события.
     Private Sub loginButton_Click(sender As Object, e As EventArgs) Handles loginButton.Click
         RunAction(Sub()
                       focusCycleVersion += 1
@@ -132,12 +164,14 @@ Public Class CameraControlPanel
                       Connect(address, CInt(port.Value), user, password)
                       Try
                           ' При подключении фиксируем текущее положение объектива в ручном режиме.
+                          ' Настройки объектива, полученные от камеры.
                           Dim lens = ReadLens()
                           If lens.byFocusMode <> 1 OrElse lens.byAutoFocusMode <> 0 Then
                               lens.byFocusMode = 1
                               lens.byAutoFocusMode = 0
                               WriteLens(lens)
                           End If
+                          ' Фактические настройки, прочитанные из камеры.
                           Dim actual = ReadLens()
                           UpdateFocusMode(actual.byFocusMode)
                           If actual.byFocusMode <> 1 Then Throw New InvalidOperationException("Камера не перешла в ручной режим")
@@ -152,30 +186,46 @@ Public Class CameraControlPanel
                   End Sub)
     End Sub
 
+    ' Читает текущие настройки камеры.
+    ' sender — Объект, вызвавший событие.
+    ' e — Данные события.
     Private Sub readButton_Click(sender As Object, e As EventArgs) Handles readButton.Click
         RunAction(AddressOf ReadSettings)
     End Sub
 
+    ' Применяет горизонтальное положение камеры.
+    ' sender — Объект, вызвавший событие.
+    ' e — Данные события.
     Private Sub panApply_Click(sender As Object, e As EventArgs) Handles panApply.Click
         RunAction(Sub() ApplyPosition(panValue, 2))
     End Sub
 
+    ' Применяет вертикальное положение камеры.
+    ' sender — Объект, вызвавший событие.
+    ' e — Данные события.
     Private Sub tiltApply_Click(sender As Object, e As EventArgs) Handles tiltApply.Click
         RunAction(Sub() ApplyPosition(tiltValue, 3))
     End Sub
 
+    ' Применяет абсолютное увеличение.
+    ' sender — Объект, вызвавший событие.
+    ' e — Данные события.
     Private Sub zoomApply_Click(sender As Object, e As EventArgs) Handles zoomApply.Click
         RunAction(Sub() ApplyPosition(zoomValue, 4))
     End Sub
 
     ' Применение значения фокуса переводит объектив в ручной режим.
+    ' sender — Объект, вызвавший событие.
+    ' e — Данные события.
     Private Sub focusButton_Click(sender As Object, e As EventArgs) Handles focusButton.Click
         focusCycleVersion += 1
         RunAction(Sub()
+                      ' Положение, введённое пользователем.
                       Dim position As UInteger
                       If Not UInteger.TryParse(focusValue.Text, position) OrElse position < 4096UI OrElse position > 49152UI Then
                           Throw New ArgumentException("Фокус должен быть от 4096 до 49152")
                       End If
+                      ' Текущая конфигурация камеры для чтения или изменения.
                       Dim cfg = ReadLens()
                       cfg.byFocusMode = 1
                       cfg.byAutoFocusMode = 0
@@ -186,31 +236,42 @@ Public Class CameraControlPanel
                   End Sub)
     End Sub
 
+    ' Номер цикла фокусировки для отмены устаревшего ожидания.
     Private focusCycleVersion As Integer
+    ' Признак выполняющегося цикла автофокуса.
     Private focusCycleActive As Boolean
 
     ' После включения автофокуса ждём стабилизации показаний объектива.
     ' SDK не сообщает о завершении фокусировки, поэтому ожидание ограничено по времени.
+    ' sender — Объект, вызвавший событие.
+    ' e — Данные события.
     Private Async Sub autoFocusButton_Click(sender As Object, e As EventArgs) Handles autoFocusButton.Click
         If focusCycleActive Then Return
         focusCycleActive = True
         focusCycleVersion += 1
+        ' Номер текущего цикла фокусировки.
         Dim version = focusCycleVersion
         autoFocusButton.Enabled = False
         Try
+            ' Текущая конфигурация камеры для чтения или изменения.
             Dim cfg = ReadLens()
             cfg.byFocusMode = 0
             If cfg.byAutoFocusMode = 0 Then cfg.byAutoFocusMode = 1
             WriteLens(cfg)
+            ' Фактические настройки, прочитанные из камеры.
             Dim actual = ReadLens()
             UpdateFocusMode(actual.byFocusMode)
             If actual.byFocusMode <> 0 OrElse actual.byAutoFocusMode = 0 Then
                 Throw New InvalidOperationException($"Камера не включила автофокус (режим {actual.byFocusMode}, настройка {actual.byAutoFocusMode})")
             End If
             message.Text = "Ожидание стабилизации фокуса"
+            ' Предыдущее измеренное положение фокуса.
             Dim previous = actual.dwFocusPos
+            ' Число последовательных неизменных измерений.
             Dim stable As Integer = 0
+            ' Признак стабилизации фокуса.
             Dim settled As Boolean = False
+            ' Номер измерения положения фокуса.
             For sample As Integer = 1 To 20
                 Await System.Threading.Tasks.Task.Delay(500)
                 If closed OrElse Not connected OrElse version <> focusCycleVersion Then Return
@@ -234,6 +295,7 @@ Public Class CameraControlPanel
             actual.byFocusMode = 1
             actual.byAutoFocusMode = 0
             WriteLens(actual)
+            ' Настройки объектива после переключения в ручной режим.
             Dim locked = ReadLens()
             UpdateFocusMode(locked.byFocusMode)
             focusValue.Text = locked.dwFocusPos.ToString()
@@ -249,10 +311,13 @@ Public Class CameraControlPanel
     End Sub
 
     ' Периодически сверяем индикатор с режимом, который сообщает камера.
+    ' sender — Объект, вызвавший событие.
+    ' e — Данные события.
     Private Sub focusModeTimer_Tick(sender As Object, e As EventArgs) Handles focusModeTimer.Tick
         RefreshFocusMode()
     End Sub
 
+    ' Читает режим фокусировки и обновляет индикатор.
     Private Sub RefreshFocusMode()
         If Not connected Then
             focusModeLabel.Text = "Режим: —"
@@ -265,6 +330,8 @@ Public Class CameraControlPanel
         End Try
     End Sub
 
+    ' Отображает полученный от камеры режим фокусировки.
+    ' mode — Код режима фокусировки.
     Private Sub UpdateFocusMode(mode As Byte)
         Select Case mode
             Case 0
@@ -278,44 +345,75 @@ Public Class CameraControlPanel
         End Select
     End Sub
 
-    Private Sub irisApply_Click(sender As Object, e As EventArgs) Handles irisApply.Click
+    ' Применяет выбранную диафрагму.
+    ' sender — Объект, вызвавший событие.
+    ' e — Данные события.
+    Private Sub irisApply_Click(sender As Object, e As EventArgs) Handles irisApply.Click, Button3.Click
         RunAction(Sub() ApplyExposure("iris"))
     End Sub
 
-    Private Sub shutterApply_Click(sender As Object, e As EventArgs) Handles shutterApply.Click
+    ' Применяет выбранную выдержку.
+    ' sender — Объект, вызвавший событие.
+    ' e — Данные события.
+    Private Sub shutterApply_Click(sender As Object, e As EventArgs) Handles shutterApply.Click, Button2.Click
         RunAction(Sub() ApplyExposure("shutter"))
     End Sub
 
-    Private Sub gainApply_Click(sender As Object, e As EventArgs) Handles gainApply.Click
+    ' Применяет введённое усиление.
+    ' sender — Объект, вызвавший событие.
+    ' e — Данные события.
+    Private Sub gainApply_Click(sender As Object, e As EventArgs) Handles gainApply.Click, Button1.Click
         RunAction(Sub() ApplyExposure("gain"))
     End Sub
 
+    ' Уменьшает значение диафрагмы на один шаг.
+    ' sender — Объект, вызвавший событие.
+    ' e — Данные события.
     Private Sub irisMinus_Click(sender As Object, e As EventArgs) Handles irisMinus.Click
         RunAction(Sub() StepOption(iris, 1, "iris"))
     End Sub
 
+    ' Увеличивает значение диафрагмы на один шаг.
+    ' sender — Объект, вызвавший событие.
+    ' e — Данные события.
     Private Sub irisPlus_Click(sender As Object, e As EventArgs) Handles irisPlus.Click
         RunAction(Sub() StepOption(iris, -1, "iris"))
     End Sub
 
+    ' Уменьшает выдержку на один шаг.
+    ' sender — Объект, вызвавший событие.
+    ' e — Данные события.
     Private Sub shutterMinus_Click(sender As Object, e As EventArgs) Handles shutterMinus.Click
         RunAction(Sub() StepOption(shutter, -1, "shutter"))
     End Sub
 
+    ' Увеличивает выдержку на один шаг.
+    ' sender — Объект, вызвавший событие.
+    ' e — Данные события.
     Private Sub shutterPlus_Click(sender As Object, e As EventArgs) Handles shutterPlus.Click
         RunAction(Sub() StepOption(shutter, 1, "shutter"))
     End Sub
 
+    ' Уменьшает усиление на 0,6 дБ.
+    ' sender — Объект, вызвавший событие.
+    ' e — Данные события.
     Private Sub gainMinus_Click(sender As Object, e As EventArgs) Handles gainMinus.Click
         RunAction(Sub() StepGain(-0.6D))
     End Sub
 
+    ' Увеличивает усиление на 0,6 дБ.
+    ' sender — Объект, вызвавший событие.
+    ' e — Данные события.
     Private Sub gainPlus_Click(sender As Object, e As EventArgs) Handles gainPlus.Click
         RunAction(Sub() StepGain(0.6D))
     End Sub
 
+    ' Включает автоматическую экспозицию.
+    ' sender — Объект, вызвавший событие.
+    ' e — Данные события.
     Private Sub autoExposureButton_Click(sender As Object, e As EventArgs) Handles autoExposureButton.Click
         RunAction(Sub()
+                      ' Текущая конфигурация камеры для чтения или изменения.
                       Dim cfg = ReadExposure()
                       cfg.byExposureModeSet = 1
                       WriteExposure(cfg)
@@ -323,9 +421,13 @@ Public Class CameraControlPanel
     End Sub
 
     ' Движение продолжается, пока кнопка мыши удерживается.
+    ' sender — Объект, вызвавший событие.
+    ' e — Данные события.
     Private Sub movementButton_MouseDown(sender As Object, e As MouseEventArgs) Handles leftButton.MouseDown, rightButton.MouseDown, upButton.MouseDown, downButton.MouseDown, zoomInButton.MouseDown, zoomOutButton.MouseDown, focusInButton.MouseDown, focusOutButton.MouseDown
         If e.Button <> MouseButtons.Left OrElse Not connected Then Return
+        ' Кнопка, вызвавшая событие.
         Dim button = DirectCast(sender, Button)
+        ' Код команды SDK.
         Dim command As Integer
         Select Case button.Name
             Case NameOf(leftButton)
@@ -356,17 +458,24 @@ Public Class CameraControlPanel
                   End Sub)
     End Sub
 
+    ' Останавливает движение при отпускании кнопки мыши.
+    ' sender — Объект, вызвавший событие.
+    ' e — Данные события.
     Private Sub movementButton_MouseUp(sender As Object, e As MouseEventArgs) Handles leftButton.MouseUp, rightButton.MouseUp, upButton.MouseUp, downButton.MouseUp, zoomInButton.MouseUp, zoomOutButton.MouseUp, focusInButton.MouseUp, focusOutButton.MouseUp
         StopMove()
     End Sub
 
     ' Останавливаем движение и при потере захвата мыши.
+    ' sender — Объект, вызвавший событие.
+    ' e — Данные события.
     Private Sub movementButton_MouseCaptureChanged(sender As Object, e As EventArgs) Handles leftButton.MouseCaptureChanged, rightButton.MouseCaptureChanged, upButton.MouseCaptureChanged, downButton.MouseCaptureChanged, zoomInButton.MouseCaptureChanged, zoomOutButton.MouseCaptureChanged, focusInButton.MouseCaptureChanged, focusOutButton.MouseCaptureChanged
         If Not DirectCast(sender, Button).Capture Then StopMove()
     End Sub
 
+    ' Отправляет команду остановки активного движения.
     Private Sub StopMove()
         If activeCommand < 0 Then Return
+        ' Код движения, которое нужно остановить.
         Dim command = activeCommand
         activeCommand = -1
         Try
@@ -377,14 +486,21 @@ Public Class CameraControlPanel
     End Sub
 
     ' Координаты PTZ передаются в упакованном десятичном формате SDK.
+    ' field — Поле ввода координаты.
+    ' action — Код действия PTZ или выполняемая операция.
     Private Sub ApplyPosition(field As TextBox, action As UShort)
+        ' Положение, введённое пользователем.
         Dim position As Integer
+        ' Нижняя граница допустимой координаты.
         Dim minimum As Integer = If(action = 4US, 10, 0)
+        ' Верхняя граница допустимой координаты.
         Dim maximum As Integer = If(action = 4US, 1600, 3599)
         If Not Integer.TryParse(field.Text, position) OrElse position < minimum OrElse position > maximum Then
             Throw New ArgumentException($"Введите значение от {minimum} до {maximum}")
         End If
+        ' Координата в упакованном десятичном формате SDK.
         Dim packed = Convert.ToUInt16(position.ToString("D4"), 16)
+        ' Текущая конфигурация абсолютного положения PTZ.
         Dim ptz = ReadPtz()
         ptz.wAction = action
         Select Case action
@@ -399,18 +515,23 @@ Public Class CameraControlPanel
         message.Text = "Позиция применена"
     End Sub
 
+    ' Форматирует координату в четыре цифры упакованного формата SDK.
+    ' value — Значение для преобразования или записи.
     Private Shared Function PositionText(value As UShort) As String
         Return value.ToString("X4", Globalization.CultureInfo.InvariantCulture)
     End Function
 
     ' Обновляем поля значениями, прочитанными с камеры.
     Private Sub ReadSettings()
+        ' Настройки объектива, полученные от камеры.
         Dim lens = ReadLens()
+        ' Параметры экспозиции, прочитанные из камеры.
         Dim exposure = ReadExposure()
         focusValue.Text = lens.dwFocusPos.ToString()
         SelectCode(iris, exposure.iIrisSet)
         SelectCode(shutter, CInt(exposure.byShutterSet))
         gain.Text = (exposure.iGainSet / 100D).ToString("0.##", Globalization.CultureInfo.CurrentCulture)
+        ' Текущая конфигурация абсолютного положения PTZ.
         Dim ptz = ReadPtz()
         panValue.Text = PositionText(ptz.wPanPos)
         tiltValue.Text = PositionText(ptz.wTiltPos)
@@ -431,22 +552,31 @@ Public Class CameraControlPanel
     End Sub
 
 #Region "Работа с Hikvision SDK"
+    ' Дескриптор сеанса SDK; −1 означает отсутствие сеанса.
     Private session As Integer = -1
+    ' Признак инициализации SDK.
     Private initialized As Boolean
+    ' Номер канала управления камерой.
     Private Const Channel As Integer = 1
 
     ' Инициализируем SDK и открываем сеанс камеры.
+    ' address — Адрес камеры или сетевой адрес подключения.
+    ' port — Порт подключения к SDK.
+    ' user — Имя пользователя камеры.
+    ' password — Пароль для подключения к камере.
     Private Sub Connect(address As String, port As Integer, user As String, password As String)
         Disconnect()
         If Not NET_DVR_Init() Then Throw New InvalidOperationException("Ошибка инициализации SDK")
         initialized = True
         Try
+            ' Параметры входа в камеру для SDK.
             Dim info As New NET_DVR_USER_LOGIN_INFO With {
                 .sDeviceAddress = FixedBytes(address, 129),
                 .wPort = CUShort(port),
                 .sUserName = FixedBytes(user, 64),
                 .sPassword = FixedBytes(password, 64)
             }
+            ' Сведения об устройстве, заполняемые SDK.
             Dim device As New NET_DVR_DEVICEINFO_V40()
             session = NET_DVR_Login_V40(info, device)
             If session < 0 Then Throw SdkError("Вход в камеру")
@@ -457,19 +587,28 @@ Public Class CameraControlPanel
     End Sub
 
     ' SDK ожидает массив фиксированной длины с нулевым окончанием строки.
+    ' value — Значение для преобразования или записи.
+    ' length — Горизонтальная длина в пикселях.
     Private Shared Function FixedBytes(value As String, length As Integer) As Byte()
+        ' Буфер фиксированной длины с нулевым окончанием.
         Dim bytes(length - 1) As Byte
+        ' Байты исходной строки в кодировке ASCII.
         Dim source = Encoding.ASCII.GetBytes(value)
         If source.Length >= length Then Throw New ArgumentException("Слишком длинное значение")
         Array.Copy(source, bytes, source.Length)
         Return bytes
     End Function
 
+    ' Формирует исключение с последним кодом ошибки SDK.
+    ' operation — Название операции SDK.
     Private Shared Function SdkError(operation As String) As Exception
         Return New InvalidOperationException($"{operation}. Код SDK {NET_DVR_GetLastError()}")
     End Function
 
     ' Передаём команду начала или остановки движения с заданной скоростью.
+    ' command — Код команды SDK.
+    ' stopMove — Признак остановки движения.
+    ' speed — Скорость движения.
     Private Sub MoveCamera(command As Integer, stopMove As Boolean, speed As Integer)
         RequireSession()
         If speed < 1 OrElse speed > 7 Then Throw New ArgumentOutOfRangeException(NameOf(speed))
@@ -480,16 +619,23 @@ Public Class CameraControlPanel
     Private Sub OnePushFocus()
         RequireSession()
         ' Hikvision ISAPI uses the spelling "onepushfoucs".
+        ' Строка запроса ISAPI.
         Const request As String = "PUT /ISAPI/PTZCtrl/channels/1/onepushfoucs/start"
+        ' Размер буферов ответа в байтах.
         Const bufferSize As Integer = 4096
+        ' Указатель на строку запроса в неуправляемой памяти.
         Dim url = Marshal.StringToHGlobalAnsi(request)
+        ' Буфер ответа камеры в неуправляемой памяти.
         Dim outputBuffer = Marshal.AllocHGlobal(bufferSize)
+        ' Буфер статуса запроса в неуправляемой памяти.
         Dim statusBuffer = Marshal.AllocHGlobal(bufferSize)
         Try
+            ' Нулевые байты для инициализации буферов.
             Dim zeros(bufferSize - 1) As Byte
             Marshal.Copy(zeros, 0, outputBuffer, bufferSize)
             Marshal.Copy(zeros, 0, statusBuffer, bufferSize)
             ' Передаём SDK адрес команды и буферы для ответа камеры.
+            ' Описание входного запроса для SDK.
             Dim input As New NET_DVR_XML_CONFIG_INPUT With {
                 .dwSize = CUInt(Marshal.SizeOf(Of NET_DVR_XML_CONFIG_INPUT)()),
                 .lpRequestUrl = url,
@@ -497,6 +643,7 @@ Public Class CameraControlPanel
                 .dwRecvTimeOut = 5000UI,
                 .byRes = New Byte(31) {}
             }
+            ' Описание буферов ответа для SDK.
             Dim output As New NET_DVR_XML_CONFIG_OUTPUT With {
                 .dwSize = CUInt(Marshal.SizeOf(Of NET_DVR_XML_CONFIG_OUTPUT)()),
                 .lpOutBuffer = outputBuffer,
@@ -507,12 +654,17 @@ Public Class CameraControlPanel
             }
             If Not NET_DVR_STDXMLConfig(session, input, output) Then Throw SdkError("Однократная фокусировка")
             ' Проверяем статус ответа, если камера его вернула.
+            ' Текст ответа камеры.
             Dim response = Marshal.PtrToStringUTF8(statusBuffer)
             If Not String.IsNullOrWhiteSpace(response) Then
+                ' XML-документ ответа камеры.
                 Dim document = System.Xml.Linq.XDocument.Parse(response)
+                ' Элемент XML с кодом статуса.
                 Dim statusCode = document.Descendants().FirstOrDefault(Function(element) element.Name.LocalName = "statusCode")
                 If statusCode IsNot Nothing AndAlso statusCode.Value <> "1" AndAlso statusCode.Value <> "0" Then
+                    ' Элемент XML с уточнением статуса.
                     Dim detail = document.Descendants().FirstOrDefault(Function(element) element.Name.LocalName = "subStatusCode")
+                    ' Уточнение причины отказа камеры.
                     Dim description = If(detail Is Nothing, "", detail.Value)
                     Throw New InvalidOperationException($"Камера отклонила однократную фокусировку (код {statusCode.Value}, {description})")
                 End If
@@ -529,31 +681,43 @@ Public Class CameraControlPanel
         Return ReadConfig(Of NET_DVR_PTZPOS)(NET_DVR_GET_PTZPOS)
     End Function
 
+    ' Записывает абсолютное положение PTZ.
+    ' value — Значение для преобразования или записи.
     Private Sub WritePtz(value As NET_DVR_PTZPOS)
         WriteConfig(NET_DVR_SET_PTZPOS, value)
     End Sub
 
+    ' Читает настройки фокусировки объектива.
     Private Function ReadLens() As NET_DVR_FOCUSMODE_CFG
+        ' Настройки объектива, прочитанные из SDK.
         Dim value = ReadConfig(Of NET_DVR_FOCUSMODE_CFG)(3305UI)
         Return value
     End Function
 
+    ' Записывает настройки фокусировки объектива.
+    ' value — Значение для преобразования или записи.
     Private Sub WriteLens(value As NET_DVR_FOCUSMODE_CFG)
         WriteConfig(3306UI, value)
     End Sub
 
+    ' Читает настройки экспозиции.
     Private Function ReadExposure() As NET_DVR_AEMODECFG
         Return ReadConfig(Of NET_DVR_AEMODECFG)(3309UI)
     End Function
 
+    ' Записывает настройки экспозиции.
+    ' value — Значение для преобразования или записи.
     Private Sub WriteExposure(value As NET_DVR_AEMODECFG)
         WriteConfig(3310UI, value)
     End Sub
 
     ' Выделяем неуправляемую память для структуры, которую заполняет SDK.
+    ' command — Код команды SDK.
     Private Function ReadConfig(Of T As Structure)(command As UInteger) As T
         RequireSession()
+        ' Размер структуры в байтах.
         Dim size = Marshal.SizeOf(Of T)()
+        ' Указатель на временный буфер неуправляемой памяти.
         Dim buffer = Marshal.AllocHGlobal(size)
         Try
             Marshal.Copy(New Byte(size - 1) {}, 0, buffer, size)
@@ -566,9 +730,13 @@ Public Class CameraControlPanel
     End Function
 
     ' Передаём структуру в SDK и освобождаем выделенную память.
+    ' command — Код команды SDK.
+    ' value — Значение для преобразования или записи.
     Private Sub WriteConfig(Of T As Structure)(command As UInteger, value As T)
         RequireSession()
+        ' Размер структуры в байтах.
         Dim size = Marshal.SizeOf(Of T)()
+        ' Указатель на временный буфер неуправляемой памяти.
         Dim buffer = Marshal.AllocHGlobal(size)
         Try
             Marshal.StructureToPtr(value, buffer, False)
@@ -579,6 +747,7 @@ Public Class CameraControlPanel
         End Try
     End Sub
 
+    ' Проверяет наличие открытого сеанса SDK.
     Private Sub RequireSession()
         If session < 0 Then Throw New InvalidOperationException("Сначала подключите SDK")
     End Sub
@@ -601,7 +770,9 @@ Public Class CameraControlPanel
 #Region "Структуры и константы, не вошедшие в QuickNV.HikvisionNetSDK"
     ' Команды чтения и записи настроек объектива.
     ' Параметры фокусировки
+    ' Команда чтения режима фокусировки.
     Private Const NET_DVR_GET_FOCUSMODECFG As UInteger = 3305
+    ' Команда записи режима фокусировки.
     Private Const NET_DVR_SET_FOCUSMODECFG As UInteger = 3306
     <StructLayout(LayoutKind.Sequential, Pack:=1)>
     Public Structure NET_DVR_FOCUSMODE_CFG
@@ -621,8 +792,11 @@ Public Class CameraControlPanel
 
     ' Настройки экспозиции, включая диафрагму, выдержку и усиление.
     ' Другие параметры объектива
+    ' Команда чтения настроек экспозиции.
     Private Const NET_DVR_GET_AEMODECFG As UInteger = 3309
+    ' Команда записи настроек экспозиции.
     Private Const NET_DVR_SET_AEMODECFG As UInteger = 3310
+
     <StructLayout(LayoutKind.Sequential, Pack:=1)>
     Public Structure NET_DVR_AEMODECFG
         Dim dwSize As UInteger               ' Размер структуры

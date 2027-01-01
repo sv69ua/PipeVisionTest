@@ -39,6 +39,15 @@
     <EmbeddedResource Update="CameraControlPanel.resx">
       <DependentUpon>CameraControlPanel.vb</DependentUpon>
     </EmbeddedResource>
+    <Compile Update="CameraControlPanel2.vb">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Update="CameraControlPanel2.Designer.vb">
+      <DependentUpon>CameraControlPanel2.vb</DependentUpon>
+    </Compile>
+    <EmbeddedResource Update="CameraControlPanel2.resx">
+      <DependentUpon>CameraControlPanel2.vb</DependentUpon>
+    </EmbeddedResource>
 </ItemGroup>
   <ItemGroup>
     <Compile Update="CameraControlForm.vb">
